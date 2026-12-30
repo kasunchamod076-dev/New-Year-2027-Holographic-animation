@@ -1,143 +1,107 @@
-# Colombo — New Year 2027 Holographic Animation 🇱🇰
+# Colombo - New Year 2027 holographic-style animation
 
-A real-time **3D point-cloud / holographic-style WebGL2 animation** celebrating **New Year 2027** over **Colombo, Sri Lanka** — built as self-contained single-file Python scripts with zero external dependencies.
+This project renders a real-time 3D point-cloud animation of Colombo, Sri Lanka for New Year 2027. Everything lives inside standalone Python scripts with no pip packages and no external asset files.
 
-Every landmark, firework, ripple, and letter is drawn live on the GPU from glowing points of light, opening with a continuous one-direction FPV spiral drone shot before pulling back across **Beira Lake** for a grand **Happy New Year 2027** finale.
+The camera opens high above the Lotus Tower (Nelum Kuluna), loops down in a single clockwise spiral past the skyline and a four-lane road, and pulls back across Beira Lake for the fireworks finale.
 
-![Colombo New Year 2027 Finale](assets/preview-04-finale.png)
+![Colombo New Year 2027 finale](assets/preview-04-finale.png)
 
----
+## Preview frames
 
-## Preview Frames
+### Landscape edition (`colombo_new_year.py`)
 
-### Landscape Edition (`colombo_new_year.py`)
-
-| `2.4s` — Aerial FPV Dive | `6.8s` — Mid-Spiral & `SRI LANKA` Stem |
+| 2.4s - Aerial dive | 6.8s - Mid-spiral and vertical stem text |
 | :---: | :---: |
-| ![Aerial FPV Dive](assets/preview-01-aerial-dive.png) | ![Mid-Spiral Lotus Crown](assets/preview-02-lotus-bud-spiral.png) |
-| **`10.8s` — 4-Lane Road & Dual Fireworks** | **`27.6s` — Grand Finale & Beira Lake** |
-| ![4-Lane Road Traffic](assets/preview-03-road-traffic.png) | ![Grand Finale](assets/preview-04-finale.png) |
+| ![Aerial dive](assets/preview-01-aerial-dive.png) | ![Mid-spiral lotus crown](assets/preview-02-lotus-bud-spiral.png) |
+| 10.8s - Four-lane road and dual fireworks | 27.6s - Wide lake finale |
+| ![Four-lane road traffic](assets/preview-03-road-traffic.png) | ![Wide lake finale](assets/preview-04-finale.png) |
 
-### TikTok `9:16` Portrait Edition (`colombo_new_year_tiktok.py`)
+### Portrait edition (`colombo_new_year_tiktok.py`)
 
-| `8.5s` — `5:7` Spiral + Scrolling Code | `32.0s` — Finale + Live-Typed Comment |
+| 8.5s - 5:7 spiral and scrolling code | 32.0s - Finale and typed comment |
 | :---: | :---: |
-| <img src="assets/preview-tiktok-01-spiral.png" width="320" alt="TikTok Portrait Spiral" /> | <img src="assets/preview-tiktok-02-finale.png" width="320" alt="TikTok Portrait Finale" /> |
+| <img src="assets/preview-tiktok-01-spiral.png" width="320" alt="Portrait spiral frame" /> | <img src="assets/preview-tiktok-02-finale.png" width="320" alt="Portrait finale frame" /> |
 
----
+## What happens when you run it
 
-## What Happens When You Run It
+1. Launch: Python decodes the embedded font atlas and Sri Lankan flag bytes (`zlib` and `base85`), writes a single HTML file to `~/.python-flowers/colombo/` (or `~/.python-flowers/colombo-tiktok/`), and opens it in a Chrome or Edge app window. You do not need a local server or an internet connection.
+2. 0.0s to 4.0s: Light points assemble into the Lotus Tower while the camera drops from overhead. Close-range `happynewyear` text fireworks burst around the tower.
+3. 4.0s to 12.2s: The camera makes one continuous clockwise spiral with a banking roll and no cuts. You see the vertical `SRI LANKA` text on the green stem, more than 100 Colombo buildings, and slow left-hand traffic (Ferrari, Lamborghini, tuk-tuks, motorbikes, and sedans) along the four-lane road.
+4. 12.2s to 16.5s: Traffic fades out before the wide shot settles. Upward searchlight beams turn on around the tower and shoreline, the `SRI LANKA - Colombo - Nelum Kuluna` label appears on the left, the camera levels out over Beira Lake, and a jet ski carrying a waving Sri Lankan flag enters the foreground.
+5. 16.5s to 34.0s: Fireworks continue across both sides of the sky, `Happy New Year 2027` forms in gold particles above the tower, and `Built by Kasun Chamod` floats in champagne-gold dots in the lower-right water. In the portrait script, short Python-style code lines scroll upward from 0s to 24.4s, then the last line types out letter by letter between 24.0s and 31.6s: `# wishing everyone around the world a happy new year 2027.`
+6. Loop: The sequence repeats every 34 seconds.
 
-When you run either Python script:
+## Country and landmarks
 
-1. **Instant local launch** — Python decodes the embedded font atlas and official Sri Lankan flag bytes (`zlib` + `base85`), writes a standalone HTML/WebGL2 page to `~/.python-flowers/colombo/` (or `colombo-tiktok/`), and opens it directly in a clean Chrome/Edge app window (no server, no pip installs, no internet needed).
-2. **`0.0s → 4.0s` — Lotus Tower Assembly & Aerial Dive** — Tens of thousands of glowing points spiral into place to form **Nelum Kuluna** (circular white spotlight podium, emerald stem, 32-petal magenta crown, golden spire) while the camera dives from high above the Colombo skyline surrounded by close-range `happynewyear` text fireworks.
-3. **`4.0s → 12.2s` — Continuous FPV Spiral & Road Traffic** — The camera glides smoothly in **one unbroken clockwise spiral** around the tower (with natural banking roll, zero stops or cuts), revealing the vertical **`SRI LANKA`** stem text, 100+ lit Colombo buildings, and slow left-hand traffic (**Ferrari**, **Lamborghini**, **Tuk-Tuks**, motorbikes, sedans) along the straight 4-lane road.
-4. **`12.2s → 16.5s` — Pullback Over Beira Lake** — Road traffic fades cleanly out, upward sky searchlight beams illuminate the night sky, **`SRI LANKA · Colombo · Nelum Kuluna`** appears on the left, the camera levels smoothly across **Beira Lake** reflections, and a foreground jet ski with a waving Sri Lankan flag enters.
-5. **`16.5s → 34.0s` — Grand Fireworks Finale & Signature** — Nonstop symmetrical `happynewyear` text fireworks light up both skies, **`Happy New Year 2027`** shimmers overhead in calligraphic gold particles, and **`Built by Kasun Chamod`** floats as champagne-gold dot lights inside the lower-right lake water. *(In the TikTok portrait edition, the poetic Python code scrolls gently upward from `0s → 24.4s` and types out `# wishing everyone around the world a happy new year 2027.` letter-by-letter from `24.0s → 31.6s` with a blinking cursor.)*
-6. **Seamless Loop** — Repeats every **34 seconds**; use `F` / double-click for fullscreen, `R` to replay, or `Space` to pause.
+The scene depicts Colombo, Sri Lanka:
 
----
+- Nelum Kuluna (Colombo Lotus Tower): Modeled after the 356 m tower proportions, with a circular podium and 36 white spotlights, a tapered green-to-teal stem with vertical `SRI LANKA` lettering, a dark calyx bowl, 32 ribbed magenta-pink petals, an observation cap, a gold spire, and a rotating beacon.
+- Colombo skyline: A 360-degree skyline modeled after Altair (leaning twin towers), the World Trade Center twin towers, waterfront glass blocks, and more than 7,500 city lights.
+- Beira Lake: Rippled reflections of the tower, skyline, fireworks, sky beams, and the gold dot-light signature.
+- Jet ski and Sri Lankan flag: A foreground jet ski leaves a wake while carrying an animated 84x42 Sri Lankan flag sampled from the real flag colors.
+- Road and traffic: A straight four-lane left-hand road (modeled after D. R. Wijewardena Mawatha) shown only during the spiral pass, with headlights, taillights, lane dividers, a median, and zebra crossings.
+- Fireworks and sky text: 93 shells where every ray prints the word `happynewyear`, paired with `SRI LANKA - Colombo - Nelum Kuluna` on the left and `Happy New Year 2027` above the tower.
 
-## Featured Country & Landmarks — Sri Lanka 🇱🇰
+## Files
 
-Set in **Colombo**, the commercial capital of **Sri Lanka**:
-
-- **Nelum Kuluna (Colombo Lotus Tower)** — Modeled after the real tower's proportions (`356 m` silhouette): circular podium ringed with 36 white spotlights, emerald-to-teal tapered stem carrying vertical **`SRI LANKA`** signage, dark calyx bowl, 32 ribbed magenta-pink petals, observation dome cap, golden spire, and rotating beacon.
-- **Colombo Skyline** — 360° multi-tier city skyline inspired by **Altair** (leaning twin diagrid towers), **World Trade Center (WTC)** twin towers, waterfront glass towers, and 7,500+ sparkling city lights.
-- **Beira Lake** — Real-time rippled reflections of the Lotus Tower, skyline, fireworks, sky beams, and a floating champagne-gold dot-light signature.
-- **Waving Sri Lankan Flag on Jet Ski** — A foreground jet ski racing across Beira Lake with a foaming wake and animated official Sri Lankan flag.
-- **Colombo Road & Traffic (Drone Shot)** — Straight 4-lane left-hand traffic corridor visible during the spiral drone pass featuring **Ferrari**, **Lamborghini**, **Sri Lankan Tuk-Tuks**, motorbikes, and sedans.
-- **Sky Typography & Fireworks** — 93 continuous fireworks where every ray is formed from the word **`happynewyear`**, sweeping sky searchlight beams, left-sky **`SRI LANKA · Colombo · Nelum Kuluna`**, and a shimmering calligraphy + serif **`Happy New Year 2027`** finale.
-
----
-
-## Included Editions
-
-| File | Format | Best For |
-| --- | --- | --- |
-| `colombo_new_year.py` | Widescreen Landscape (`1280×820`, scales fullscreen) | Desktop display, YouTube, wide recordings |
-| `colombo_new_year_tiktok.py` | Portrait `9:16` (`540×960`, `5:7` scene + scrolling Python code) | TikTok, Instagram Reels, YouTube Shorts |
-
-The **TikTok portrait edition** pairs the `5:7` live WebGL2 animation with a seamless dark water-to-code transition, slow poetic scrolling Python code, and a final comment that types itself out character-by-character:
-
-```python
-# wishing everyone around the world a happy new year 2027.
-```
-
----
+- `colombo_new_year.py` is the widescreen landscape script (`1280x820`, scales fullscreen). Use it for desktop viewing or YouTube recordings.
+- `colombo_new_year_tiktok.py` is the 9:16 portrait script (`540x960`). The top 5:7 area runs the WebGL2 animation and the bottom section scrolls Python-style code lines before typing the closing New Year comment. Use it for TikTok, Instagram Reels, or YouTube Shorts.
 
 ## Requirements
 
-- **Python 3.8 or newer**
-- A modern browser with **WebGL2** support (**Google Chrome** or **Microsoft Edge** recommended — opens automatically in a clean app window)
-- **No pip installs, no external assets, and no internet connection required** — the shader code, font atlas, and Sri Lankan flag bytes are all embedded inside each Python script.
+- Python 3.8 or newer
+- A browser with WebGL2 support (Chrome or Edge recommended)
+- No pip installs and no internet connection after cloning
 
----
+## How to run
 
-## How to Run
-
-### 1. Clone the repository
+Clone the repository:
 
 ```bash
 git clone https://github.com/kasunchamod076-dev/New-Year-2027-Holographic-animation.git
 cd New-Year-2027-Holographic-animation
 ```
 
-### 2. Run Landscape Edition
+Run the landscape edition:
 
 ```bash
 python colombo_new_year.py
 ```
 
-*(On macOS / Linux, use `python3 colombo_new_year.py` if needed.)*
-
-### 3. Run TikTok / Reels Portrait Edition (`9:16`)
+Run the 9:16 portrait edition:
 
 ```bash
 python colombo_new_year_tiktok.py
 ```
 
-*(On macOS / Linux, use `python3 colombo_new_year_tiktok.py` if needed.)*
-
----
+On macOS or Linux, use `python3` if `python` is not available.
 
 ## Controls
 
-| Key / Action | Effect |
-| --- | --- |
-| `F` or **Double-click** | Toggle fullscreen |
-| `Esc` | Exit fullscreen |
-| `R` | Replay animation from the beginning |
-| `Space` | Pause / resume |
+- `F` or double-click toggles fullscreen.
+- `Esc` exits fullscreen.
+- `R` replays the 34-second loop from the start.
+- `Space` pauses or resumes playback.
 
----
+## Recording tips
 
-## Recording Tips (TikTok / Reels / YouTube)
+Keep the window clean or press `F`, then record at 60 fps with OBS Studio, Xbox Game Bar (`Win + G`), or your system screen recorder. One full loop takes 34 seconds.
 
-- Press `F` (or keep the portrait `9:16` app window cleanly framed) and record using **OBS Studio**, **Xbox Game Bar** (`Win + G`), or your OS screen recorder at **60 fps**.
-- Full animation loop length is **34 seconds** (`0s → 16.5s` continuous spiral drone pullback, `16.5s → 34s` wide Beira Lake & fireworks finale).
+## Tech stack
 
----
-
-## Tech Stack
-
-- **Python** — Standalone launcher, embedded resource decoding (`zlib` + `base85`), and HTML page generator
-- **JavaScript (ES6+)** — Procedural 3D geometry (Lotus Tower, skyline, traffic, jet ski, fireworks), continuous C² spiral drone camera, animation loop, and live typing engine
-- **GLSL / WebGL2** — GPU-accelerated particle rendering (`#version 300 es`), multi-pass bloom, text-ray fireworks, sky searchlight beams, and rippling water reflections
-- **HTML5 & CSS3** — Responsive fullscreen & `9:16` portrait framing with smooth gradient masks and syntax-colored code panel
-
----
+- Python decodes the embedded font and flag data, writes the HTML file, and launches the browser window.
+- JavaScript (ES6+) builds the 3D point data for the tower, skyline, road, traffic, jet ski, and fireworks, runs the spiral camera and render loop, and handles the portrait code scroll and typing effect.
+- GLSL (WebGL2 `#version 300 es`) renders the glowing particles, two-pass bloom, text-ray fireworks, searchlight beams, and lake ripples on the GPU.
+- HTML5 and CSS3 handle the fullscreen canvas, 9:16 portrait layout, water-to-black gradient, and code panel styling.
 
 ## Notes
 
-- Technically this is a **real-time 3D point-cloud / particle animation** (often called *hologram-style* or *holographic* generative art on social media).
-- Each script writes its generated HTML cache locally to `~/.python-flowers/colombo/` (landscape) or `~/.python-flowers/colombo-tiktok/` (portrait) before opening it.
+Technically this is a real-time 3D point-cloud and particle animation, not a physical light hologram. People on social media often refer to glowing dark-background particle visuals as holographic style.
 
----
+Each script saves its generated HTML cache locally under `~/.python-flowers/colombo/` or `~/.python-flowers/colombo-tiktok/`.
 
 ## Author
 
-Built with ❤️ by **Kasun Chamod**
+Built by Kasun Chamod.
 
-Wishing everyone around the world a peaceful and joyful **Happy New Year 2027!** ✨
+Wishing everyone around the world a happy New Year 2027.
