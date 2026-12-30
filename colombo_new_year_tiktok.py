@@ -2,14 +2,13 @@
 """
 colombo, one minute before midnight (9:16 TikTok Portrait Edition)
 =================================================================
-a cinematic FPV drone reel over the lotus tower (nelum kuluna),
-dense 360-degree colombo skyline, clean 4-lane road with slow traffic,
-white podium spotlights & upward sky beams, beira lake,
-a jet ski flying the waving sri lankan flag,
-and citywide "happynewyear" text fireworks.
-no external files: everything is embedded inside this single Python script.
+Real-time WebGL2 animation of Colombo, Sri Lanka for New Year 2027:
+Lotus Tower (Nelum Kuluna), 360-degree skyline, 4-lane road traffic,
+white podium spotlights, sky beams, Beira Lake reflections,
+a jet ski with a waving Sri Lankan flag, and "happynewyear" fireworks.
+All code, font, and flag data are embedded in this single Python script.
 
-    python colombo_new_year.py       opens a window and there it is
+    python colombo_new_year_tiktok.py       opens a window and there it is
 
     F or a double click: full screen    Esc: back    R: replay    Space: pause
 
@@ -68,10 +67,10 @@ SCENE = r"""// ------------------------------------------------------------
 //  - Nelum Kuluna (exact real engineering 1.24:1 pod H/W ratio,
 //    30m->16m tapered shaft, 36m wide x 45m tall 32-petal crown)
 //  - White circular podium lights & upward sky searchlight beams
-//  - Dense 3-tier 360° Colombo skyline (Altair, WTC, Mall Podium, Port City)
+//  - Dense 3-tier 360-degree Colombo skyline (Altair, WTC, Mall Podium, Port City)
 //  - Beira Lake reflections + Jet ski w/ waving Sri Lankan flag
-//  - Citywide "happynewyear" text fireworks (93 shells!)
-//  - Luxury calligraphy + serif "Happy New Year 2027"
+//  - Citywide "happynewyear" text fireworks (93 shells)
+//  - Calligraphy and serif "Happy New Year 2027"
 //  built by kasun chamod
 // ------------------------------------------------------------
 const cv = document.getElementById('gl');
@@ -85,8 +84,8 @@ const smooth = (a, b, x) => (x = clamp((x - a) / (b - a), 0, 1), x * x * (3 - 2 
 const easeIO = t => (t = clamp(t, 0, 1), t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 // ============================================================
-//  1. THE LOTUS TOWER (NELUM KULUNA) — EXACT REAL PROPORTIONS
-//     Engineering spec: 356m total, shaft 30m->16m, pod 36m dia x 45m H (1.24:1!)
+//  1. The Lotus Tower (Nelum Kuluna)
+//     Proportions: 356m total, shaft 30m->16m, pod 36m wide x 45m tall (1.24:1)
 // ============================================================
 const TH = 2.08;
 const lotus = [];
@@ -98,7 +97,7 @@ const stemR = y => {
   return mix(0.045, 0.056, clamp((y - 1.02) / 0.06, 0, 1));
 };
 
-// 1a) Circular illuminated podium + crisp WHITE spotlight rings
+// 1a) Circular podium and white spotlight rings
 for (let i = 0; i < 4200; i++) {
   const a = rnd() * TAU, rr = mix(0.092, 0.305, Math.pow(rnd(), 0.72));
   pushL(Math.cos(a) * rr, 0.105 + (rnd() - 0.5) * 0.004, Math.sin(a) * rr, 0.26 + 0.22 * rnd(), 0);
@@ -159,7 +158,7 @@ for (let k = 0; k < 16; k++) {
   for (let i = 0; i < 38; i++) { const v = i / 37, y = mix(1.088, 1.215, v), r = mix(0.057, 0.120, Math.pow(v, 0.68)); pushL(Math.cos(a) * r, y, Math.sin(a) * r, 1.04, 2); }
 }
 
-// 1d) Exact real 1.24:1 H/W Nelum Kuluna 32-petal lotus bud (part = 3)
+// 1d) 1.24:1 H/W 32-petal lotus bud (part = 3)
 function realLotusRadius(v) {
   const pts = [[0.00, 0.064], [0.18, 0.104], [0.40, 0.132], [0.56, 0.139], [0.74, 0.132], [0.88, 0.114], [1.00, 0.094]];
   const vc = clamp(v, 0, 1);
@@ -250,7 +249,7 @@ const stemTextPts = buildVerticalStemText('SRI LANKA');
 for (let i = 0; i < stemTextPts.length; i++) lotus.push(stemTextPts[i]);
 
 // ============================================================
-//  3. DENSE 3-TIER 360° COLOMBO SKYLINE (100+ 4-wall towers!)
+//  3. 3-tier 360-degree Colombo skyline (100+ 4-wall towers)
 // ============================================================
 const city = [];
 const dotC = (x, y, z, size, r, g, b, kind = 0) => city.push(x, y, z, size, r, g, b, kind);
@@ -259,7 +258,7 @@ const ROAD_Z = -0.56, ROAD_HW = 0.22, ROAD_X0 = -5.4, ROAD_X1 = 5.4;
 
 function building(cx, z, w, h, opts = {}) {
   const {d = 0.24, skewTop = 0, style = 'warm', winDen = 0.70, edge = 0.92, crane = false, beacon = false, setback = false, diagrid = false, bands = true, allWalls = true, yBase = 0.014, rot = 0} = opts;
-  // HARD GUARANTEE: never place ANY building overlapping the straight 4-lane road corridor!
+  // Keep buildings clear of the straight 4-lane road corridor.
   const halfExtentZ = Math.abs(Math.sin(rot)) * w * 0.5 + Math.abs(Math.cos(rot)) * d * 0.5;
   if (z + halfExtentZ > ROAD_Z - ROAD_HW - 0.14 && z - halfExtentZ < ROAD_Z + ROAD_HW + 0.14) return;
   const cr = Math.cos(rot), sr = Math.sin(rot);
@@ -403,10 +402,9 @@ for (let i = 0; i < 7500; i++) {
   const warm = rnd() < 0.72; dotC(x, 0.015, z, 1.75, warm ? 1.42 : 0.68, warm ? 0.92 : 0.98, warm ? 0.38 : 1.50, 0);
 }
 // ============================================================
-//  3b. REALISTIC STRAIGHT 4-LANE ROAD (D. R. Wijewardena Mawatha!)
-//      Authentic Sri Lankan markings: dark asphalt, solid white edges,
-//      broken white lane dividers, central concrete median, zebra crossings,
-//      warm-white streetlights — NO neon/disco colors!
+//  3b. Straight 4-lane road (D. R. Wijewardena Mawatha)
+//      Road markings: dark asphalt, solid white edges, dashed lane dividers,
+//      central median, zebra crossings, and warm-white streetlights.
 // ============================================================
 // (ROAD_Z, ROAD_HW, ROAD_X0, ROAD_X1 declared above building())
 // Subtle charcoal asphalt road bed
@@ -422,7 +420,7 @@ for (let x = ROAD_X0; x <= ROAD_X1; x += 0.032) {
     dotC(x, 0.012, ROAD_Z + sgn * (ROAD_HW - 0.008), 1.75, 1.52, 1.54, 1.56, 1);
   }
 }
-// Central concrete median divider + crisp double white center lines
+// Central concrete median divider and double white center lines
 for (let x = ROAD_X0; x <= ROAD_X1; x += 0.036) {
   dotC(x, 0.014, ROAD_Z, 1.75, 0.42, 0.43, 0.45, 1);
   dotC(x, 0.012, ROAD_Z - 0.016, 1.65, 1.48, 1.48, 1.46, 1);
@@ -435,7 +433,7 @@ for (let x = ROAD_X0; x <= ROAD_X1; x += 0.34) {
     dotC(x + d, 0.012, ROAD_Z + 0.114, 1.75, 1.52, 1.54, 1.56, 1);
   }
 }
-// Crisp WHITE zebra pedestrian crossings near Lotus Tower entrance
+// White zebra pedestrian crossings near the Lotus Tower entrance
 for (const zx of [-0.92, 0.92]) {
   for (let zOff = -ROAD_HW + 0.022; zOff <= ROAD_HW - 0.022; zOff += 0.032) {
     if (Math.abs(zOff) < 0.024) continue; // skip median
@@ -444,7 +442,7 @@ for (const zx of [-0.92, 0.92]) {
     }
   }
 }
-// Subtle directional lane arrows (Sri Lanka LEFT-hand traffic: +X on north/far side, -X on south/near side!)
+// Directional lane arrows (left-hand traffic: +X north side, -X south side)
 for (const ax of [-2.4, -0.25, 2.2]) {
   for (const [lz, dir] of [[ROAD_Z - 0.065, 1], [ROAD_Z - 0.162, 1], [ROAD_Z + 0.065, -1], [ROAD_Z + 0.162, -1]]) {
     for (let s = 0; s < 5; s++) dotC(ax - dir * s * 0.016, 0.013, lz, 1.45, 1.32, 1.34, 1.36, 1);
@@ -452,7 +450,7 @@ for (const ax of [-2.4, -0.25, 2.2]) {
     dotC(ax + dir * 0.016, 0.013, lz + 0.012, 1.45, 1.32, 1.34, 1.36, 1);
   }
 }
-// Clean concrete sidewalks & natural warm-white highway streetlights along both curbs (NO rainbow colors!)
+// Sidewalks and warm-white streetlights along both curbs
 for (let x = ROAD_X0 + 0.3; x <= ROAD_X1 - 0.3; x += 0.56) {
   for (const sgn of [-1, 1]) {
     const lz = ROAD_Z + sgn * (ROAD_HW + 0.032);
@@ -462,9 +460,8 @@ for (let x = ROAD_X0 + 0.3; x <= ROAD_X1 - 0.3; x += 0.56) {
 }
 
 // ============================================================
-//  3c. REALISTIC MOVING VEHICLE FLEET (LEFT-HAND TRAFFIC!)
-//      Ferrari, Lamborghini, Sri Lankan Tuk-Tuk (3-wheeler),
-//      Motorbikes & Sedans/SUVs — real white headlights & red taillights!
+//  3c. Moving vehicle fleet (left-hand traffic)
+//      Ferrari, Lamborghini, tuk-tuks, motorbikes, and sedans.
 // ============================================================
 const traffic = []; // [lx, ly, lz, size, r, g, b, metaA, metaB] -> split into 3 vec4 attributes
 const tPos = [], tCol = [], tMeta = []; // tMeta: (laneZ, dir, speed, phase)
@@ -486,7 +483,7 @@ const mkSedan = (cr, cg, cb) => vp => {
   for (let i = -2; i <= 2; i++) for (const sz of [-0.026, 0.026]) vp(i * 0.015, 0.044, sz, 1.65, cr * 0.85, cg * 0.85, cb * 0.85);
   // Wheels
   for (const wx of [-0.055, 0.055]) for (const wz of [-0.036, 0.036]) vp(wx, 0.008, wz, 1.55, 0.35, 0.35, 0.38);
-  // Crisp warm-white headlights + subtle road glow beam
+  // Warm-white headlights and road glow
   for (const wz of [-0.024, 0.024]) {
     vp(0.088, 0.022, wz, 2.35, 2.0, 1.92, 1.65);
     for (let b = 1; b <= 3; b++) vp(0.088 + b * 0.045, 0.004, wz * 1.1, 2.0, 0.55 / b, 0.52 / b, 0.42 / b);
@@ -494,7 +491,7 @@ const mkSedan = (cr, cg, cb) => vp => {
   }
 };
 const mkFerrari = () => vp => {
-  // Low-slung Rosso Corsa red wedge supercar!
+  // Low red coupe
   for (let i = -6; i <= 6; i++) {
     const t = i / 6;
     const hDeck = t > 0.2 ? 0.016 : 0.024;
@@ -502,11 +499,11 @@ const mkFerrari = () => vp => {
   }
   // Low teardrop cockpit canopy
   for (let i = -2; i <= 1; i++) for (const sz of [-0.024, 0.024]) vp(i * 0.015, 0.036, sz, 1.75, 0.55, 0.58, 0.68);
-  // Rear engine deck vents & classic sleek spoiler edge
+  // Rear engine deck vents and rear spoiler
   for (const sz of [-0.034, 0, 0.034]) vp(-0.098, 0.028, sz, 1.85, 2.15, 0.22, 0.14);
   // Wheels
   for (const wx of [-0.062, 0.060]) for (const wz of [-0.040, 0.040]) vp(wx, 0.008, wz, 1.60, 0.45, 0.45, 0.48);
-  // Sharp white headlights + iconic twin round red Ferrari taillights!
+  // White headlights and twin round red taillights
   for (const wz of [-0.028, 0.028]) {
     vp(0.102, 0.018, wz, 2.55, 2.3, 2.28, 2.15);
     for (let b = 1; b <= 4; b++) vp(0.102 + b * 0.052, 0.004, wz * 1.15, 2.15, 0.68 / b, 0.66 / b, 0.58 / b);
@@ -514,7 +511,7 @@ const mkFerrari = () => vp => {
   }
 };
 const mkLambo = (cr, cg, cb) => vp => {
-  // Razor-sharp angular Lamborghini wedge hypercar (Giallo Orion yellow or Bianco pearl!)
+  // Angular wedge coupe (yellow or white)
   for (let i = -6; i <= 6; i++) {
     const t = i / 6;
     const w = t > 0.35 ? 0.034 : 0.042;
@@ -524,10 +521,10 @@ const mkLambo = (cr, cg, cb) => vp => {
   // Steeply raked angular cabin
   vp(0.025, 0.032, 0, 1.75, 0.45, 0.52, 0.62);
   for (const sz of [-0.026, 0.026]) vp(-0.018, 0.036, sz, 1.75, cr * 0.9, cg * 0.9, cb * 0.9);
-  // Aggressive raised rear wing spoiler!
+  // Raised rear wing spoiler
   for (let s = -3; s <= 3; s++) vp(-0.105, 0.044, s * 0.013, 1.85, cr * 0.95, cg * 0.95, cb * 0.95);
   for (const sz of [-0.026, 0.026]) vp(-0.098, 0.032, sz, 1.65, 0.4, 0.4, 0.42);
-  // Y-headlights + sleek rear LED lightbar!
+  // Y-headlights and rear lightbar
   for (const wz of [-0.028, 0.028]) {
     vp(0.104, 0.015, wz, 2.6, 2.35, 2.38, 2.45);
     for (let b = 1; b <= 4; b++) vp(0.104 + b * 0.055, 0.004, wz * 1.15, 2.15, 0.72 / b, 0.72 / b, 0.66 / b);
@@ -535,7 +532,7 @@ const mkLambo = (cr, cg, cb) => vp => {
   for (let s = -2; s <= 2; s++) vp(-0.108, 0.024, s * 0.016, 2.25, 2.55, 0.14, 0.10);
 };
 const mkTukTuk = (cr, cg, cb) => vp => {
-  // Iconic Sri Lankan three-wheeler (curved canopy roof + compact triangular front!)
+  // Sri Lankan three-wheeler (curved roof and compact front)
   for (const sz of [-0.024, 0.024]) for (let i = -2; i <= 1; i++) vp(i * 0.018, 0.018, sz, 1.85, cr, cg, cb);
   vp(0.042, 0.018, 0, 1.85, cr, cg, cb);
   // Rounded high canopy roof
@@ -556,28 +553,28 @@ const mkBike = () => vp => {
   for (let i = -2; i <= 2; i++) vp(i * 0.013, 0.022, 0, 1.65, 1.25, 1.28, 1.35);
   vp(-0.005, 0.042, 0, 1.75, 1.45, 1.48, 1.55); // rider torso
   vp(0.006, 0.058, 0, 1.85, 1.85, 1.82, 1.78);  // helmet
-  // Crisp headlight + road beam + red tail LED
+  // Front headlight, road beam, and red taillight
   vp(0.042, 0.026, 0, 2.35, 2.15, 2.05, 1.75);
   vp(0.095, 0.004, 0, 1.85, 0.52, 0.48, 0.38);
   vp(-0.042, 0.024, 0, 2.10, 2.35, 0.14, 0.10);
 };
 
-// Populate all 4 lanes realistically — SMOOTH GENTLE SPEEDS (LEFT-HAND TRAFFIC: +X north, -X south!)
-// North fast lane (z = -0.624, +X): Ferrari, Lamborghini, sporty sedan!
+// Populate 4 lanes at slow speeds (left-hand traffic: +X north, -X south)
+// North fast lane (z = -0.624, +X): Ferrari, Lamborghini, sedan
 addVeh(ROAD_Z - 0.064,  1, 0.42, 0.28, mkFerrari());
 addVeh(ROAD_Z - 0.064,  1, 0.46, 0.66, mkLambo(2.15, 1.75, 0.18));
 addVeh(ROAD_Z - 0.064,  1, 0.26, 0.48, mkSedan(1.35, 1.38, 1.45));
-// North slow lane (z = -0.725, +X): Sedans, Sri Lankan Tuk-Tuks & Motorbike!
+// North slow lane (z = -0.725, +X): sedans, tuk-tuks, motorbike
 addVeh(ROAD_Z - 0.165,  1, 0.21, 0.14, mkSedan(1.05, 1.10, 1.18));
 addVeh(ROAD_Z - 0.165,  1, 0.16, 0.36, mkTukTuk(0.28, 1.38, 0.56));
 addVeh(ROAD_Z - 0.165,  1, 0.27, 0.54, mkBike());
 addVeh(ROAD_Z - 0.165,  1, 0.17, 0.74, mkTukTuk(1.85, 1.48, 0.25));
 addVeh(ROAD_Z - 0.165,  1, 0.22, 0.90, mkSedan(1.42, 1.40, 1.36));
-// South fast lane (z = -0.496, -X): White Lamborghini, Red Ferrari, sporty SUV!
+// South fast lane (z = -0.496, -X): Lamborghini, Ferrari, sedan
 addVeh(ROAD_Z + 0.064, -1, 0.48, 0.34, mkLambo(2.05, 2.08, 2.15));
 addVeh(ROAD_Z + 0.064, -1, 0.43, 0.72, mkFerrari());
 addVeh(ROAD_Z + 0.064, -1, 0.25, 0.52, mkSedan(0.68, 0.82, 1.18));
-// South slow lane (z = -0.395, -X): Motorbike, Tuk-Tuks & Sedans!
+// South slow lane (z = -0.395, -X): motorbike, tuk-tuks, sedans
 addVeh(ROAD_Z + 0.165, -1, 0.28, 0.18, mkBike());
 addVeh(ROAD_Z + 0.165, -1, 0.17, 0.42, mkTukTuk(1.75, 0.32, 0.28));
 addVeh(ROAD_Z + 0.165, -1, 0.22, 0.62, mkSedan(1.22, 1.20, 1.15));
@@ -629,10 +626,10 @@ for (let i = 0; i < 1200; i++) {
   jDot(lx, sprayH, side, (1.6 + 1.4 * rnd()) * (0.65 + 0.55 * fade), 1.55 * fade, 1.78 * fade, 2.05 * fade, 2);
 }
 
-// (Face portrait removed cleanly for a pure symmetrical Colombo fireworks finale.)
+// Symmetrical Colombo fireworks finale.
 
 // ============================================================
-//  6. FIREWORKS — 100% "happynewyear" TEXT RAYS!
+//  6. Fireworks - "happynewyear" text rays
 // ============================================================
 const RAYS = 108, spark = [], letter = [];
 for (let i = 0; i < RAYS; i++) {
@@ -644,7 +641,7 @@ for (let i = 0; i < RAYS; i++) {
 for (let k = 0; k < 1200; k++) spark.push(0, 1, 0, rnd(), 0, 0, rnd(), rnd());
 
 // ============================================================
-//  7. LUXURY CALLIGRAPHY + CLASSIC SERIF "Happy New Year 2027"
+//  7. Calligraphy and serif "Happy New Year 2027"
 // ============================================================
 function sampleTextPoints(lines, targetCount, seed, opts = {}) {
   const {preferredFonts, jitter = 1.1, lineStretch = 1.45, flourish = false} = opts;
@@ -671,7 +668,7 @@ function sampleTextPoints(lines, targetCount, seed, opts = {}) {
     } else ctx.fillText(item.text, c.width / 2, c.height / 2 + item.dy);
   }
   if (flourish) {
-    // Elegant thin ornamental divider bar & tiny center diamond between "Happy New Year" & "2027"
+    // Thin divider bar and center diamond between "Happy New Year" and "2027"
     ctx.fillRect(c.width / 2 - 260, c.height / 2 + 12, 220, 4);
     ctx.fillRect(c.width / 2 + 40,  c.height / 2 + 12, 220, 4);
     ctx.save(); ctx.translate(c.width / 2, c.height / 2 + 14); ctx.rotate(Math.PI / 4); ctx.fillRect(-10, -10, 20, 20); ctx.restore();
@@ -690,7 +687,7 @@ function sampleTextPoints(lines, targetCount, seed, opts = {}) {
   return out;
 }
 
-// Upgraded luxury font pairing: sweeping calligraphic "Happy New Year" + ornamental rule + majestic tracked serif "2027"!
+// Font pairing: italic "Happy New Year", divider bar, and tracked serif "2027"
 const HAPPY_POINTS = sampleTextPoints([
   {text: 'Happy New Year', size: 220, dy: -118, weight: 'italic', family: '"Gabriola", "Apple Chancery", "Palatino Linotype", "Georgia"'},
   {text: '2027',           size: 168, dy:  132, weight: 'normal', family: '"Georgia", "Palatino Linotype", "Times New Roman"', track: 54},
@@ -698,10 +695,10 @@ const HAPPY_POINTS = sampleTextPoints([
 
 const SL_POINTS = sampleTextPoints([
   {text: 'SRI LANKA', size: 120, dy: -22, weight: 'normal', family: '"Georgia", "Palatino Linotype", "Times New Roman"', track: 22},
-  {text: 'Colombo  ·  Nelum Kuluna', size: 46, dy: 72, weight: 'italic', family: '"Georgia", "Palatino Linotype"', track: 6},
+  {text: 'Colombo  -  Nelum Kuluna', size: 46, dy: 72, weight: 'italic', family: '"Georgia", "Palatino Linotype"', track: 6},
 ], 16000, 202794, {jitter: 0.95, lineStretch: 1.0});
 
-// Larger sparkling dot-light signature floating gently inside lower-right Beira Lake!
+// Dot-light signature in the lower-right Beira Lake water
 const CREDIT_POINTS = sampleTextPoints([
   {text: 'Built by Kasun Chamod', size: 132, dy: 0, weight: 'italic', family: '"Georgia", "Palatino Linotype", "Times New Roman"', track: 11},
 ], 7200, 202788, {jitter: 0.95, lineStretch: 1.0});
@@ -849,7 +846,7 @@ void main(){
     float drip = step(.90, r1) * dripAmt, t = fract(a * (.24 + .20 * r2) + r3);
     p.y -= drip * ease(1.5, 2.3, a) * t * t * .28;
     fade = mix(1., 1. - t, drip * ease(1.5, 2.3, a));
-    // Crisp champagne-gold calligraphy + rose-gold/emerald lotus shimmer wave + white diamond sparks!
+    // Gold text with pink lotus shimmer wave and white sparks
     float wave = 0.5 + 0.5 * sin(A.x * 5.2 - T * 2.4 + A.y * 2.6);
     vec3 gold = mix(vec3(2.85, 2.35, 1.48), vec3(2.45, 1.42, 0.48), r2);
     vec3 lotusPink = vec3(2.45, 0.62, 1.38);
@@ -931,7 +928,7 @@ void main(){ vec3 c;
   float m = max(c.r, max(c.g, c.b)); c *= 1. / (1. + .36 * m); c += max(m - 1.8, 0.) * .05; c = pow(max(c, 0.), vec3(1. / 2.1)); c = mix(c * c * 1.10, c, .55);
   c *= 1. - .46 * dot(q - .5, q - .5); o = vec4(c + (h(gl_FragCoord.xy + fract(T) * 61.) - .5) * .012, 1.); }`;
 
-// Floating dot-light signature shader ("Built by Kasun Chamod" — champagne-gold dot lights drifting inside Beira Lake!)
+// Dot-light signature shader ("Built by Kasun Chamod" in Beira Lake water)
 const CREDIT_DOT_VS = `#version 300 es
 precision highp float;
 layout(location=0) in vec2 A;
@@ -942,11 +939,11 @@ float ch(float x){ return fract(sin(x * 91.345) * 47453.545); }
 void main(){
   float i = float(gl_VertexID);
   float r1 = ch(i * 0.173), r2 = ch(i * 0.619 + 4.1), r3 = ch(i * 0.431 + 9.7);
-  // Subtle flat water-plane perspective foreshortening + diagonal organic float (never straight or stiff!)
+  // Water-plane perspective foreshortening and gentle float drift
   float persp = mix(1.10, 0.78, clamp(A.y * 8.0 + 0.5, 0.0, 1.0));
   float x = A.x * persp + A.y * 0.36;
   float y = A.y + A.x * (-0.018 + 0.008 * sin(T * 0.52));
-  // Layered lake wave undulation so dot lights truly float & ripple inside the water!
+  // Lake wave offset so the dots ripple with the water
   float swell = sin(A.x * 16.0 - T * 1.45 + A.y * 8.0) * 0.011 + sin(A.x * 32.0 + T * 2.1) * 0.004;
   float ripX = sin(A.y * 55.0 + T * 1.9 + A.x * 14.0 + r1 * 1.4) * mix(0.0065, 0.020, isEcho);
   float driftX = sin(T * 0.58) * 0.006;
@@ -962,7 +959,7 @@ void main(){
   float tw = pow(0.5 + 0.5 * sin(T * (5.5 + 9.0 * r1) + r2 * 90.0), 18.0) * step(0.92, r3);
   float shimmer = 0.72 + 0.28 * sin(T * (3.2 + 5.0 * r1) + r2 * 65.0);
 
-  // True Lotus Tower spire antique champagne-gold dot lights (keeps crisp golden hue without white clipping!)
+  // Champagne-gold dot colors matching the Lotus Tower spire
   vec3 spireAmber = vec3(1.42, 0.92, 0.30);
   vec3 spireChampagne = vec3(1.92, 1.50, 0.72);
   vec3 pearl = vec3(2.35, 2.05, 1.45);
@@ -1037,9 +1034,9 @@ const empty = gl.createVertexArray();
   gl.generateMipmap(gl.TEXTURE_2D); gl.activeTexture(gl.TEXTURE0);
 }
 
-// (Credit rendered directly via shimmering champagne-gold dot-light points!)
+// Credit is rendered directly as gold dot-light points.
 
-// 93 citywide fireworks (0.8s -> 34.0s!), leaving right-middle sky clean for the talking dot-matrix face after 23.8s!
+// 93 fireworks spread across the 34-second loop
 const SHELLS = [
   [ 0.92, 1.98,  1.25,  0.8, 0.56, 0, 0], [-1.08, 0.96, -0.82,  1.1, 0.62, 1, 0], [ 1.28, 1.02, -0.95,  1.4, 0.66, 6, 0],
   [-0.55, 1.85,  0.88,  1.8, 0.52, 1, 0], [ 0.85, 0.78,  0.92,  2.1, 0.56, 2, 0], [-1.82, 1.28, -1.65,  2.4, 0.68, 5, 0],
@@ -1063,7 +1060,7 @@ const SHELLS = [
   [ 1.15, 1.88, -0.45, 21.1, 0.76, 0, 0], [ 3.22, 1.42, -3.20, 21.4, 0.70, 2, 0], [ 0.00, 2.68, -1.25, 21.8, 0.72, 1, 0],
   [-1.24, 1.32, -0.05, 22.2, 0.58, 5, 0], [ 1.52, 1.52, -0.15, 22.6, 0.66, 6, 1], [-2.68, 1.18, -2.85, 23.0, 0.68, 4, 0],
   [ 2.72, 1.24, -2.75, 23.3, 0.68, 3, 0],
-  // Finale (23.8s+: nonstop wide symmetrical citywide barrage filling BOTH left & right skies!)
+  // Finale (23.8s+: symmetrical bursts on both left and right sides)
   [ 1.36, 1.82, -0.30, 24.0, 0.58, 1, 2], [-1.12, 1.36, -0.15, 24.3, 0.68, 0, 0], [-3.38, 1.22, -3.35, 24.7, 0.72, 6, 0],
   [ 3.42, 1.26, -3.30, 25.0, 0.72, 5, 0], [ 2.82, 1.28, -2.85, 25.3, 0.68, 5, 0], [ 1.22, 1.42, -0.20, 25.6, 0.68, 2, 0],
   [-2.92, 1.20, -3.10, 25.9, 0.66, 3, 0], [-1.95, 1.62, -1.85, 26.2, 0.66, 1, 0], [ 1.98, 1.66, -1.80, 26.5, 0.68, 0, 1],
@@ -1077,14 +1074,14 @@ const SHELLS = [
 ];
 const HUES = [[1.5, 0.62, 0.14], [1.5, 0.16, 0.56], [0.16, 0.38, 1.6], [0.70, 0.24, 1.5], [1.0, 1.0, 1.15], [1.5, 0.10, 0.10], [0.14, 1.45, 0.58]];
 
-// Single continuous C2-smooth one-direction FPV spiral pullback (ZERO stops, ZERO reversals, ZERO snaps!)
-// Starts high overhead -> spirals smoothly around Lotus Tower in ONE direction -> glides seamlessly back to Beira Lake hero view!
+// Single continuous one-direction spiral pullback (no stops or reversals).
+// Starts overhead, spirals clockwise around the Lotus Tower, then pulls back to Beira Lake.
 function droneCamera(T, zoomOut) {
   const spiralDur = 16.5;
   const heroDist = 5.65 * zoomOut;
   const u = clamp(T / spiralDur, 0, 1);
 
-  // Quintic smoothstep-derived monotonic curve: zero jerk at start & seamless glide into hero view!
+  // Quintic smoothstep curve for steady acceleration into the wide view
   const s = u * u * u * (u * (u * 6 - 15) + 10);
   // Strictly ONE direction (clockwise, monotonically decreasing angle ending cleanly at front +Z = 0!)
   // Starts at +1.45 * TAU (about 1.45 full smooth laps!) -> eases gracefully to 0 facing the front +Z!
@@ -1097,21 +1094,21 @@ function droneCamera(T, zoomOut) {
   const radPull = mix(0.0, heroDist - 2.25, Math.pow(clamp((u - 0.35) / 0.65, 0, 1), 1.85));
   const rad = radBase + radPull;
 
-  // Height glides smoothly from high aerial dive (3.25) past the glowing lotus bud & road (0.85..1.4) down to lake horizon (0.34)!
+  // Height drops from overhead (3.15) past the lotus bud and road to lake level (0.34).
   const yEye = mix(3.15, 0.34, Math.pow(u, 0.68)) + 0.24 * Math.sin(u * Math.PI) * (1 - u);
 
   let eye, look, bank, showWater;
   if (T <= spiralDur) {
     eye = [Math.sin(theta) * rad, yEye, Math.cos(theta) * rad];
-    // Always smoothly keeps the Lotus Tower locked right in frame (subtle dip toward the road as drone swings behind!)
+    // Keep the Lotus Tower centered, dipping slightly toward the road while behind it
     const roadPeek = Math.sin(clamp((u - 0.42) / 0.32, 0, 1) * Math.PI) * 0.28;
     look = [0, mix(1.32, 1.04, s) - roadPeek, -roadPeek * 0.85];
-    // Crisp continuous FPV banking roll proportional to angular turning speed (naturally flattens to 0° as pullback straightens!)
+    // Banking roll proportional to turning speed (flattens to 0 degrees as it straightens)
     const dTheta = Math.pow(1 - u, 0.65);
     bank = -0.22 * dTheta * Math.sin(u * Math.PI * 0.92 + 0.15);
     showWater = smooth(11.8, 15.8, T);
   } else {
-    // Seamless ultra-gentle wide drift continuing in the exact same motion (zero stop at 16.5s!)
+    // Slow wide drift continuing after 16.5s
     const v = (T - spiralDur) / (LOOP - spiralDur);
     const D = mix(heroDist, heroDist + 0.42 * zoomOut, smooth(0.0, 0.85, v));
     const gentleYaw = -0.04 * Math.sin(v * Math.PI);
@@ -1147,7 +1144,7 @@ function blur(from, to, cut) {
   return to[1];
 }
 
-// (credit rendered directly as rippling golden reflection in Beira Lake!)
+// Credit is rendered as a rippling gold reflection in Beira Lake.
 
 function draw(T) {
   const asp = W / H, px = H / 1180;
@@ -1175,7 +1172,7 @@ function draw(T) {
   into(S); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
 
-  // Vehicles ONLY visible during the continuous spiral drone shot -> fade cleanly off for wide landscape!
+  // Show vehicles only during the spiral pass; fade out for the wide shot
   const trafficVis = 1.0 - smooth(12.2, 14.4, T);
   for (const k of ['stars', 'spark', 'letter', 'city', 'traffic', 'lotus']) {
     if (k === 'traffic' && trafficVis < 0.01) continue;
@@ -1189,7 +1186,7 @@ function draw(T) {
     else gl.drawArrays(gl.POINTS, 0, V[k].n);
   }
 
-  // Sky typography: refined "SRI LANKA" on left + new luxury calligraphy & serif "Happy New Year 2027"!
+  // Sky text: "SRI LANKA" on the left and "Happy New Year 2027" overhead
   {
     const {p, u: U} = P.words; gl.useProgram(p);
     gl.uniform1f(U.T, T); gl.uniform1f(U.asp, asp); gl.uniform1f(U.px, px);
@@ -1241,7 +1238,7 @@ function draw(T) {
     gl.disable(gl.BLEND);
   }
 
-  // Larger sparkling champagne-gold dot-light signature floating gently in lower-right Beira Lake!
+  // Gold dot-light signature in lower-right Beira Lake
   const cFade = smooth(13.5, 16.2, T) * showWater;
   if (cFade > 0.01) {
     gl.enable(gl.BLEND);
@@ -1261,7 +1258,7 @@ function draw(T) {
 }
 """.rstrip('\n')
 
-SHELL = r"""<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>colombo 2027 — tiktok portrait</title>
+SHELL = r"""<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>colombo 2027 - tiktok portrait</title>
 <style>
   html,body{
     margin:0;height:100%;background:#000;overflow:hidden;
@@ -1373,7 +1370,7 @@ const CODE_LINES = [
   ['    spire <span class="op">=</span> <span class="fn">beacon</span>(color=<span class="cn">GOLD</span>, glow=<span class="kw">True</span>)'],
   ['    <span class="kw">return</span> <span class="fn">stack</span>(podium, stem, crown, spire)'],
   [''],
-  ['# ---- a city breathes in reflections', 'cm'],
+  ['# ---- colombo skyline and reflections', 'cm'],
   ['<span class="kw">def</span> <span class="fn">skyline</span>(city=<span class="st">"Colombo"</span>):'],
   ['    towers <span class="op">=</span> [altair, wtc, mall, port_city]'],
   ['    <span class="kw">return</span> <span class="fn">scatter_lights</span>(towers, n=<span class="num">7500</span>)'],
@@ -1383,7 +1380,7 @@ const CODE_LINES = [
   ['        <span class="kw">yield</span> <span class="fn">burst</span>(word=<span class="st">"happynewyear"</span>)'],
   ['    <span class="kw">return</span> <span class="fn">write_stars</span>(<span class="st">"Happy New Year 2027"</span>)'],
   [''],
-  ['# ---- one unbroken breath around the tower', 'cm'],
+  ['# ---- continuous spiral around the tower', 'cm'],
   ['<span class="kw">def</span> <span class="fn">drone_spiral</span>(t):'],
   ['    turn <span class="op">=</span> <span class="num">1.45</span> <span class="op">*</span> TAU <span class="op">*</span> (1 <span class="op">-</span> t)<span class="op">**</span><span class="num">1.65</span>'],
   ['    <span class="kw">return</span> <span class="fn">orbit</span>(lotus_tower, turn, pull_back=<span class="kw">True</span>)'],
@@ -1432,7 +1429,7 @@ scrollEl.append(finalRow);
 
 function updateCode(T) {
   const maxScroll = Math.max(0, scrollEl.scrollHeight - panelEl.clientHeight + 8);
-  // Smooth dreamy upward scroll from 0.0s -> 24.4s, settling gently right on the final block!
+  // Scroll upward from 0.0s to 24.4s and stop on the last block
   const u = Math.min(Math.max(T / 24.4, 0), 1);
   const eased = u < 0.08
     ? (u / 0.08) * (u / 0.08) * 0.04
@@ -1442,13 +1439,13 @@ function updateCode(T) {
   const y = -progress * maxScroll;
   scrollEl.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
 
-  // Character-by-character live typing of the final New Year comment (24.0s -> 31.6s!)
+  // Type out the final New Year comment from 24.0s to 31.6s
   if (T < 23.6) {
     typedSpan.textContent = '';
     cursorSpan.style.opacity = '0';
   } else {
     const p = Math.min(Math.max((T - 24.0) / 7.2, 0), 1);
-    // Natural human-like smooth typing pace
+    // Even typing pace
     const count = Math.floor(p * FINAL_COMMENT.length + 0.001);
     typedSpan.textContent = FINAL_COMMENT.slice(0, count);
     const blink = p < 1.0 ? 0.95 : (Math.sin(T * 5.6) > -0.15 ? 0.92 : 0.08);
