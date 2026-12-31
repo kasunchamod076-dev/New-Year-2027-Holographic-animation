@@ -72,7 +72,7 @@ Step-by-step instructions:
 1. Clone the repository (or click Code > Download ZIP on GitHub and extract it):
 
 ```bash
-git clone -b Development https://github.com/kasunchamod076-dev/New-Year-2027-Holographic-animation.git
+git clone https://github.com/kasunchamod076-dev/New-Year-2027-Holographic-animation.git
 ```
 
 2. Open a terminal inside the project folder:
