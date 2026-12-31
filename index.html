@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Colombo New Year 2027 - Kasun Chamod</title>
+<style>
+  html,body{margin:0;padding:0;width:100%;height:100%;height:100dvh;background:#000;overflow:hidden;touch-action:manipulation}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+  #ctrlBar{
+    position:fixed;
+    right:max(14px, env(safe-area-inset-right));
+    bottom:max(62px, calc(env(safe-area-inset-bottom) + 54px));
+    z-index:9999;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+  .ctrl-btn{
+    height:38px;
+    border-radius:999px;
+    padding:0;
+    cursor:pointer;
+    border:1px solid rgba(255,224,160,.30);
+    background:rgba(8,10,16,.62);
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
+    color:rgba(255,244,218,.90);
+    font:500 11px/1 "SF Mono",Menlo,Consolas,"Courier New",monospace;
+    letter-spacing:.07em;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    user-select:none;
+    -webkit-user-select:none;
+    opacity:.82;
+    transition:opacity .25s ease,border-color .25s ease,background .25s ease,transform .15s ease;
+    text-shadow:0 1px 6px rgba(0,0,0,.9);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .ctrl-btn:hover{opacity:1;border-color:rgba(255,224,160,.62);background:rgba(14,18,28,.82)}
+  .ctrl-btn:active{transform:scale(.95)}
+  #muteBtn{width:38px}
+  #muteBtn svg{width:17px;height:17px}
+  #muteBtn.muted{color:rgba(255,244,218,.48);border-color:rgba(255,224,160,.18)}
+  #muteBtn .wave-on{display:inline}
+  #muteBtn .wave-off{display:none}
+  #muteBtn.muted .wave-on{display:none}
+  #muteBtn.muted .wave-off{display:inline}
+  #fsBtn{gap:7px;padding:0 12px}
+  #fsBtn .fs-ico{width:14px;height:14px;flex-shrink:0}
+  #fsBtn .ico-exit{display:none}
+  #fsBtn.is-fs .ico-enter{display:none}
+  #fsBtn.is-fs .ico-exit{display:inline}
+  #fsBtn .key{
+    padding:2px 5px;
+    border-radius:4px;
+    border:1px solid rgba(255,232,180,.44);
+    background:rgba(255,220,150,.13);
+    color:#ffe9b8;
+    font-weight:700;
+    font-size:10px;
+  }
+  /* Hide F11 key badge on mobile/touch devices */
+  body.is-mobile #fsBtn .key{display:none !important}
+  body.is-mobile #fsBtn{padding:0 11px;gap:6px}
+  @media (hover:none) and (pointer:coarse){
+    #fsBtn .key{display:none !important}
+    #fsBtn{padding:0 11px;gap:6px}
+  }
+  @media (max-width:768px){
+    #fsBtn .key{display:none !important}
+    #fsBtn{padding:0 11px;gap:6px}
+    .ctrl-btn{height:34px;font-size:10.5px}
+    #muteBtn{width:34px}
+  }
+  /* Subtle tip if iOS Safari blocks element fullscreen */
+  #fsTip{
+    position:fixed;
+    right:max(14px, env(safe-area-inset-right));
+    bottom:max(108px, calc(env(safe-area-inset-bottom) + 100px));
+    z-index:9999;
+    padding:6px 10px;
+    border-radius:8px;
+    border:1px solid rgba(255,224,160,.28);
+    background:rgba(8,10,16,.82);
+    color:rgba(255,244,218,.88);
+    font:500 10.5px/1.35 "SF Mono",Menlo,Consolas,"Courier New",monospace;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s ease;
+    max-width:240px;
+    text-align:right;
+  }
+  #fsTip.show{opacity:1}
+</style></head>
+<body><canvas id="gl"></canvas>
+<audio id="bgm" src="music.mp3?v=1" preload="auto" loop playsinline></audio>
+<div id="fsTip" role="status" aria-live="polite"></div>
+<div id="ctrlBar">
+  <button id="muteBtn" class="ctrl-btn" type="button" aria-label="Toggle music" title="Music On/Off (M)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+      <g class="wave-on">
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+      </g>
+      <g class="wave-off">
+        <line x1="22" y1="9" x2="16" y2="15" />
+        <line x1="16" y1="9" x2="22" y2="15" />
+      </g>
+    </svg>
+  </button>
+  <button id="fsBtn" class="ctrl-btn" type="button" aria-label="Toggle fullscreen" title="Fullscreen (F11)">
+    <svg class="fs-ico ico-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 3H5a2 2 0 0 0-2 2v3" /><path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+      <path d="M3 16v3a2 2 0 0 0 2 2h3" /><path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+    </svg>
+    <svg class="fs-ico ico-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 14h6v6" /><path d="M20 10h-6V4" />
+      <path d="M14 10l7-7" /><path d="M3 21l7-7" />
+    </svg>
+    <span class="key">F11</span>
+    <span id="fsLabel">Fullscreen</span>
+  </button>
+</div>
+<script type="text/plain" id="scene">// ------------------------------------------------------------
+//  colombo, one minute before midnight
+//  pure points of light:
+//  - Nelum Kuluna (exact real engineering 1.24:1 pod H/W ratio,
+//    30m->16m tapered shaft, 36m wide x 45m tall 32-petal crown)
+//  - White circular podium lights & upward sky searchlight beams
+//  - Dense 3-tier 360-degree Colombo skyline (Altair, WTC, Mall Podium, Port City)
+//  - Beira Lake reflections + Jet ski w/ waving Sri Lankan flag
+//  - Citywide "happynewyear" text fireworks (93 shells)
+//  - Calligraphy and serif "Happy New Year 2027"
+//  built by kasun chamod
+// ------------------------------------------------------------
+const cv = document.getElementById('gl');
+const gl = cv.getContext('webgl2', {antialias: false, alpha: false, preserveDrawingBuffer: true});
+gl.getExtension('EXT_color_buffer_float');
+const TAU = Math.PI * 2, GOLDEN = Math.PI * (3 - Math.sqrt(5)), WISH = 'happynewyear';
+const LOOP = 34.0;
+const rnd = (s => () => (s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9e3779b9 | 0, ((s ^ s >>> 13) >>> 0) / 4294967296))(20270101);
+const mix = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.min(Math.max(x, a), b);
+const smooth = (a, b, x) => (x = clamp((x - a) / (b - a), 0, 1), x * x * (3 - 2 * x));
+const easeIO = t => (t = clamp(t, 0, 1), t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+// ============================================================
+//  1. The Lotus Tower (Nelum Kuluna)
+//     Proportions: 356m total, shaft 30m->16m, pod 36m wide x 45m tall (1.24:1)
+// ============================================================
+const TH = 2.08;
+const lotus = [];
+const pushL = (x, y, z, glow, part) => lotus.push(x, y, z, glow, rnd(), rnd(), y / TH, part);
+
+const stemR = y => {
+  if (y < 0.28) return mix(0.090, 0.060, Math.pow(clamp((y - 0.14) / 0.14, 0, 1), 0.62));
+  if (y < 1.02) return mix(0.060, 0.045, Math.pow((y - 0.28) / 0.74, 0.90));
+  return mix(0.045, 0.056, clamp((y - 1.02) / 0.06, 0, 1));
+};
+
+// 1a) Circular podium and white spotlight rings
+for (let i = 0; i < 4200; i++) {
+  const a = rnd() * TAU, rr = mix(0.092, 0.305, Math.pow(rnd(), 0.72));
+  pushL(Math.cos(a) * rr, 0.105 + (rnd() - 0.5) * 0.004, Math.sin(a) * rr, 0.26 + 0.22 * rnd(), 0);
+}
+for (let k = 0; k < 36; k++) {
+  const a = (k / 36) * TAU;
+  for (const [r, yy, g] of [[0.312, 0.025, 2.2], [0.296, 0.114, 2.1], [0.228, 0.114, 1.9], [0.148, 0.114, 1.8]]) {
+    for (let j = 0; j < 10; j++) pushL(Math.cos(a) * r + (rnd() - 0.5) * 0.008, yy + (rnd() - 0.5) * 0.006, Math.sin(a) * r + (rnd() - 0.5) * 0.008, g, 7);
+  }
+}
+for (const [r, yy, cnt] of [[0.318, 0.012, 380], [0.268, 0.012, 320], [0.185, 0.012, 240], [0.304, 0.112, 360]]) {
+  for (let i = 0; i < cnt; i++) { const a = (i / cnt) * TAU; pushL(Math.cos(a) * r, yy, Math.sin(a) * r, 1.35, 7); }
+}
+for (let k = 0; k < 24; k++) {
+  const a = (k / 24) * TAU;
+  for (let i = 0; i < 30; i++) pushL(Math.cos(a) * 0.282, mix(0.004, 0.104, i / 29), Math.sin(a) * 0.282, 0.68 + 0.24 * rnd(), 0);
+}
+const SCALLOPS = 28;
+for (let i = 0; i < 1680; i++) {
+  const t = i / 1680, a = t * TAU, wave = Math.abs(Math.sin(t * SCALLOPS * Math.PI));
+  pushL(Math.cos(a) * (0.295 + 0.009 * wave), 0.104 + 0.014 * Math.pow(wave, 0.7), Math.sin(a) * (0.295 + 0.009 * wave), 1.25 + 0.50 * wave, 0);
+}
+for (const [r, y0, y1, n] of [[0.286, 0.012, 0.095, 2400], [0.222, 0.008, 0.088, 1400]]) {
+  for (let i = 0; i < n; i++) {
+    const a = rnd() * TAU, row = Math.floor(rnd() * 4);
+    const y = mix(y0, y1, (row + 0.5) / 4) + (rnd() - 0.5) * 0.008;
+    pushL(Math.cos(a) * r, y, Math.sin(a) * r, (0.44 + 0.58 * rnd()) * ((Math.sin(a * 24) > -0.25 || rnd() < 0.55) ? 1 : 0.35), 0);
+  }
+}
+for (let i = 0; i < 1200; i++) {
+  const a = rnd() * TAU, v = rnd(), y = mix(0.106, 0.150, v), r = mix(0.132, 0.090, v);
+  pushL(Math.cos(a) * r, y, Math.sin(a) * r, 0.72 + 0.42 * rnd(), 0);
+}
+
+// 1b) Green tapered cylindrical stem ("kada kotasa", part = 1)
+for (let i = 0; i < 21000; i++) {
+  const v = rnd(), y = mix(0.135, 1.065, v), a = rnd() * TAU;
+  const r = stemR(y) * (1 + 0.014 * Math.cos(a * 16));
+  pushL(Math.cos(a) * r + (rnd() - 0.5) * 0.0014, y + (rnd() - 0.5) * 0.002, Math.sin(a) * r + (rnd() - 0.5) * 0.0014, 0.56 + 0.46 * rnd(), 1);
+}
+for (let k = 0; k < 16; k++) {
+  const a = (k / 16) * TAU;
+  for (let i = 0; i < 200; i++) { const y = mix(0.14, 1.06, i / 199), r = stemR(y) * 1.020; pushL(Math.cos(a) * r, y, Math.sin(a) * r, 0.90 + 0.22 * rnd(), 1); }
+}
+for (const [yC, rC, nC, gC, pt] of [[1.036, 0.062, 260, 1.12, 1], [1.056, 0.070, 360, 1.62, 6], [1.076, 0.064, 260, 1.02, 1], [1.094, 0.056, 220, 0.92, 1]]) {
+  for (let i = 0; i < nC; i++) { const a = (i / nC) * TAU; pushL(Math.cos(a) * rC, yC, Math.sin(a) * rC, gC, pt); }
+}
+for (let k = 0; k < 32; k++) { const a = (k / 32) * TAU; pushL(Math.cos(a) * 0.068, 1.064, Math.sin(a) * 0.068, 1.68, 6); }
+
+// 1c) Flared chalice/calyx bowl (part = 2)
+for (let i = 0; i < 5200; i++) {
+  const v = rnd(), y = mix(1.085, 1.215, v), a = rnd() * TAU;
+  const r = mix(0.055, 0.118, Math.pow(v, 0.68)) * (1 + 0.025 * Math.cos(a * 16));
+  pushL(Math.cos(a) * r, y, Math.sin(a) * r, 0.62 + 0.42 * rnd(), 2);
+}
+for (let k = 0; k < 16; k++) {
+  const a = (k / 16) * TAU;
+  for (let i = 0; i < 38; i++) { const v = i / 37, y = mix(1.088, 1.215, v), r = mix(0.057, 0.120, Math.pow(v, 0.68)); pushL(Math.cos(a) * r, y, Math.sin(a) * r, 1.04, 2); }
+}
+
+// 1d) 1.24:1 H/W 32-petal lotus bud (part = 3)
+function realLotusRadius(v) {
+  const pts = [[0.00, 0.064], [0.18, 0.104], [0.40, 0.132], [0.56, 0.139], [0.74, 0.132], [0.88, 0.114], [1.00, 0.094]];
+  const vc = clamp(v, 0, 1);
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [t0, r0] = pts[i], [t1, r1] = pts[i + 1];
+    if (vc <= t1) { const f = (vc - t0) / (t1 - t0); return mix(r0, r1, f * f * (3 - 2 * f)); }
+  }
+  return 0.094;
+}
+function lotusCrownTier(count, phase, y0, h, radScale, radOffset, halfAng, archCount, bodyFill) {
+  const petalPt = (p, v, u) => {
+    const c = (p / count) * TAU + phase;
+    const width = Math.pow(Math.sin(Math.pow(clamp(v, 0.002, 0.998), 0.56) * Math.PI), 0.56);
+    const a = c + u * halfAng * width;
+    const baseR = realLotusRadius(clamp((y0 + v * h - 1.155) / 0.343, 0, 1));
+    const r = baseR * radScale + radOffset + (1 - u * u) * 0.014 * Math.sin(v * Math.PI);
+    return [Math.cos(a) * r, y0 + v * h, Math.sin(a) * r];
+  };
+  for (let p = 0; p < count; p++) {
+    for (let i = 0; i < bodyFill; i++) { const [x, y, z] = petalPt(p, rnd(), rnd() * 2 - 1); pushL(x, y, z, 0.14 + 0.13 * rnd(), 3); }
+    for (let i = 0; i < 46; i++) {
+      const v = i / 45;
+      for (const u of [-0.99, 0.99]) { const [x, y, z] = petalPt(p, v, u); pushL(x, y, z, 1.48 + 0.32 * Math.sin(v * Math.PI * 0.85), 3); }
+    }
+    for (let i = 0; i < 30; i++) { const v = i / 29, [x, y, z] = petalPt(p, v, 0.0); pushL(x, y, z, 1.14 + 0.24 * v, 3); }
+    for (let rIdx = 1; rIdx <= archCount; rIdx++) {
+      const frac = rIdx / (archCount + 0.35), vStart = 0.04 + frac * 0.56, vSpan = (0.34 + 0.10 * (1 - frac)) * (1 - 0.16 * frac);
+      for (let s = 0; s <= 22; s++) {
+        const u = (s / 22) * 2 - 1, v = clamp(vStart + vSpan * (1 - Math.abs(u) * 0.86), 0.02, 0.98);
+        const [x, y, z] = petalPt(p, v, u * 0.96); pushL(x, y, z, 0.94 + 0.54 * (1 - Math.abs(u) * 0.42), 3);
+      }
+    }
+  }
+}
+lotusCrownTier(16, 0.0,           1.155, 0.295, 1.00, 0.003, 0.212, 5, 118);
+lotusCrownTier(16, Math.PI / 16,  1.210, 0.288, 0.98, 0.007, 0.205, 5, 128);
+lotusCrownTier(16, 0.0,           1.315, 0.183, 0.94, 0.004, 0.196, 4,  88);
+
+// 1e) Dark upper observation cap + 1f) stepped golden spire
+for (let i = 0; i < 2600; i++) {
+  const v = rnd(), y = mix(1.480, 1.585, v), a = rnd() * TAU, r = mix(0.082, 0.044, Math.pow(v, 0.72));
+  pushL(Math.cos(a) * r, y, Math.sin(a) * r, 0.36 + 0.30 * rnd(), 2);
+}
+for (let k = 0; k < 28; k++) {
+  const a = (k / 28) * TAU;
+  pushL(Math.cos(a) * 0.072, 1.555, Math.sin(a) * 0.072, 1.62, 7);
+  pushL(Math.cos(a) * 0.046, 1.592, Math.sin(a) * 0.046, 1.48, 7);
+}
+for (const [y0, y1, r0, r1, n, g] of [
+  [1.585, 1.755, 0.024, 0.016, 1350, 1.25], [1.755, 1.772, 0.028, 0.028, 380, 1.82],
+  [1.772, 1.930, 0.013, 0.008, 980, 1.38], [1.930, 1.950, 0.016, 0.016, 280, 1.88], [1.950, 2.080, 0.007, 0.0026, 860, 1.55],
+]) {
+  for (let i = 0; i < n; i++) { const v = rnd(), y = mix(y0, y1, v), a = rnd() * TAU, r = mix(r0, r1, v); pushL(Math.cos(a) * r, y, Math.sin(a) * r, g * (0.72 + 0.45 * rnd()), 4); }
+}
+for (let i = 0; i < 200; i++) {
+  const a = rnd() * TAU, b = rnd() * Math.PI, rr = 0.010 * Math.pow(rnd(), 0.55);
+  pushL(Math.cos(a) * Math.sin(b) * rr, TH + Math.cos(b) * rr, Math.sin(a) * Math.sin(b) * rr, 2.35, 4);
+}
+for (let k = 0; k < 16; k++) { const a = (k / 16) * TAU; pushL(Math.cos(a) * 0.088, 1.505, Math.sin(a) * 0.088, 1.72, 4); }
+
+// ============================================================
+//  2. VERTICAL "SRI LANKA" TEXT ON THE GREEN STEM (TOP -> BOTTOM)
+// ============================================================
+function buildVerticalStemText(word) {
+  const pts = [], c = document.createElement('canvas'); c.width = 160; c.height = 160;
+  const ctx = c.getContext('2d', {willReadFrequently: true});
+  const chars = [...word], yTop = 0.99, yBot = 0.22;
+  const sr = (s => () => (s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9e3779b9 | 0, ((s ^ s >>> 13) >>> 0) / 4294967296))(202711);
+  for (let idx = 0; idx < chars.length; idx++) {
+    if (chars[idx] === ' ') continue;
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 138px "Segoe UI", "DejaVu Sans Mono", Arial, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(chars[idx], 80, 84);
+    const img = ctx.getImageData(0, 0, c.width, c.height).data, lit = [];
+    for (let py = 0; py < c.height; py += 2) for (let px = 0; px < c.width; px += 2) if (img[(py * c.width + px) * 4] > 120) lit.push(px, py);
+    const yCenter = mix(yTop, yBot, idx / (chars.length - 1)), charH = 0.062, nLit = lit.length / 2, samples = Math.min(260, Math.max(130, nLit));
+    for (const faceAng of [0, Math.PI]) {
+      for (let s = 0; s < samples; s++) {
+        const k = Math.floor(sr() * nLit) * 2, lx = (lit[k] - 80) / 140, ly = (80 - lit[k + 1]) / 140;
+        const y = yCenter + ly * charH, r = stemR(y) * 1.052, ang = faceAng + lx * 0.78;
+        pts.push(Math.sin(ang) * r, y, Math.cos(ang) * r, 1.35 + 0.35 * sr(), sr(), sr(), y / TH, 5);
+      }
+    }
+  }
+  return pts;
+}
+const stemTextPts = buildVerticalStemText('SRI LANKA');
+for (let i = 0; i < stemTextPts.length; i++) lotus.push(stemTextPts[i]);
+
+// ============================================================
+//  3. 3-tier 360-degree Colombo skyline (100+ 4-wall towers)
+// ============================================================
+const city = [];
+const dotC = (x, y, z, size, r, g, b, kind = 0) => city.push(x, y, z, size, r, g, b, kind);
+
+const ROAD_Z = -0.56, ROAD_HW = 0.22, ROAD_X0 = -5.4, ROAD_X1 = 5.4;
+
+function building(cx, z, w, h, opts = {}) {
+  const {d = 0.24, skewTop = 0, style = 'warm', winDen = 0.70, edge = 0.92, crane = false, beacon = false, setback = false, diagrid = false, bands = true, allWalls = true, yBase = 0.014, rot = 0} = opts;
+  // Keep buildings clear of the straight 4-lane road corridor.
+  const halfExtentZ = Math.abs(Math.sin(rot)) * w * 0.5 + Math.abs(Math.cos(rot)) * d * 0.5;
+  if (z + halfExtentZ > ROAD_Z - ROAD_HW - 0.14 && z - halfExtentZ < ROAD_Z + ROAD_HW + 0.14) return;
+  const cr = Math.cos(rot), sr = Math.sin(rot);
+  const putW = (lx, ly, lz, sz, r, g, b, k) => dotC(cx + lx * cr - lz * sr, ly, z + lx * sr + lz * cr, sz, r, g, b, k);
+  const xAt = y => skewTop * clamp((y - yBase) / h, 0, 1);
+  const wAt = y => (setback && y > yBase + h * 0.72 ? w * 0.68 : w);
+  const dAt = y => (setback && y > yBase + h * 0.72 ? d * 0.72 : d);
+  const fl = Math.max(5, Math.floor(h / 0.023));
+  const pal = () => {
+    if (style === 'altair') return rnd() < 0.72 ? [1.58, 1.28, 0.85] : [0.80, 1.00, 1.45];
+    if (style === 'wtc') return rnd() < 0.76 ? [1.45, 1.48, 1.62] : [1.65, 1.22, 0.62];
+    if (style === 'blue') return rnd() < 0.80 ? [0.28, 0.74, 1.70] : [1.48, 1.08, 0.50];
+    if (style === 'brightBlue') return rnd() < 0.88 ? [0.24, 0.70, 1.92] : [0.95, 1.08, 1.58];
+    if (style === 'cool') return rnd() < 0.68 ? [0.60, 0.90, 1.54] : [1.52, 1.05, 0.48];
+    if (style === 'roseWarm') return rnd() < 0.72 ? [1.58, 0.76, 0.48] : [1.48, 1.14, 0.68];
+    if (style === 'darkGlass') return rnd() < 0.62 ? [0.54, 0.82, 1.38] : [1.65, 1.08, 0.45];
+    if (style === 'podium') return rnd() < 0.86 ? [1.90, 1.35, 0.64] : [0.95, 1.18, 1.48];
+    if (style === 'emerald') return rnd() < 0.62 ? [0.30, 1.32, 0.95] : [1.55, 1.15, 0.52];
+    return rnd() < 0.82 ? [1.62, 0.96, 0.38] : [0.74, 0.94, 1.40];
+  };
+  for (let i = 0; i < fl; i++) {
+    const y = yBase + 0.015 + i * 0.023; if (y > yBase + h - 0.008) break;
+    const x0 = xAt(y), ww = wAt(y), dd = dAt(y);
+    const colsF = Math.max(3, Math.floor(ww / 0.022)), colsS = Math.max(2, Math.floor(dd / 0.028));
+    for (const fz of (allWalls ? [0.5, -0.5] : [0.5])) {
+      for (let j = 0; j < colsF; j++) {
+        if (rnd() > winDen * (fz > 0 ? 1.0 : 0.78)) continue;
+        const [r, g, b] = pal(), s = 0.78 + 0.74 * rnd();
+        putW(x0 + ((j + 0.5) / colsF - 0.5) * ww * 0.90, y, fz * dd, fz > 0 ? 2.0 + 0.75 * Math.min(s, 1.2) : 1.75, r * s, g * s, b * s, 0);
+      }
+    }
+    if (allWalls) for (const fx of [-0.5, 0.5]) for (let j = 0; j < colsS; j++) {
+      if (rnd() > winDen * 0.72) continue;
+      const [r, g, b] = pal(), s = 0.70 + 0.62 * rnd();
+      putW(x0 + fx * ww, y, ((j + 0.5) / colsS - 0.5) * dd * 0.88, 1.76, r * s, g * s, b * s, 0);
+    }
+    if (bands && i % 3 === 0) {
+      const bn = Math.max(5, Math.floor(ww * 42));
+      for (let b = 0; b <= bn; b++) {
+        const lx = x0 + (b / bn - 0.5) * ww;
+        putW(lx, y, dd * 0.51, 1.50, 0.72, 0.90, 1.22, 1);
+        if (allWalls) putW(lx, y, -dd * 0.51, 1.38, 0.56, 0.70, 1.00, 1);
+      }
+    }
+  }
+  if (diagrid) {
+    const diagN = Math.max(4, Math.floor(h / 0.072));
+    for (let k = -1; k <= diagN; k++) for (const dir of [-1, 1]) for (let s = 0; s <= 16; s++) {
+      const u = s / 16, y = yBase + (k / diagN + u * (1.2 / diagN)) * h; if (y < yBase || y > yBase + h) continue;
+      const ww = wAt(y), dd = dAt(y), lx = xAt(y) + dir * (u - 0.5) * ww * 0.96;
+      putW(lx, y, dd * 0.515, 1.85, 1.32, 1.20, 1.02, 1); putW(lx, y, -dd * 0.515, 1.65, 1.15, 1.05, 0.92, 1);
+    }
+  }
+  const er = style === 'wtc' ? 1.35 : style === 'blue' || style === 'brightBlue' || style === 'darkGlass' ? 0.46 : style === 'emerald' ? 0.34 : style === 'altair' || style === 'podium' ? 1.28 : style === 'cool' ? 0.82 : 1.08;
+  const eg = style === 'wtc' ? 1.38 : style === 'blue' || style === 'brightBlue' || style === 'darkGlass' ? 0.90 : style === 'emerald' ? 1.24 : style === 'altair' || style === 'podium' ? 1.06 : style === 'cool' ? 0.98 : 0.80;
+  const eb = style === 'wtc' ? 1.48 : style === 'blue' || style === 'brightBlue' || style === 'darkGlass' ? 1.68 : style === 'emerald' ? 0.98 : style === 'altair' || style === 'podium' ? 0.80 : style === 'cool' ? 1.54 : 0.50;
+  const steps = Math.max(16, Math.floor(h * 115));
+  for (let i = 0; i <= steps; i++) {
+    const y = mix(yBase, yBase + h, i / steps), x0 = xAt(y), ww = wAt(y), dd = dAt(y);
+    for (const sx of [-0.5, 0.5]) for (const sz of [-0.5, 0.5]) putW(x0 + sx * ww, y, sz * dd, 1.88, er * edge, eg * edge, eb * edge, 1);
+  }
+  const topSteps = Math.max(10, Math.floor(w * 84)), yT = yBase + h, xT = xAt(yT), wT = wAt(yT), dT = dAt(yT);
+  for (let i = 0; i <= topSteps; i++) {
+    const t = i / topSteps - 0.5;
+    putW(xT + t * wT, yT, dT * 0.5, 2.25, er * (edge + 0.35), eg * (edge + 0.35), eb * (edge + 0.35), 1);
+    putW(xT + t * wT, yT, -dT * 0.5, 1.95, er * (edge + 0.15), eg * (edge + 0.15), eb * (edge + 0.15), 1);
+  }
+  for (let i = 0; i <= 8; i++) { const t = i / 8 - 0.5; putW(xT - wT * 0.5, yT, t * dT, 1.9, er * edge, eg * edge, eb * edge, 1); putW(xT + wT * 0.5, yT, t * dT, 1.9, er * edge, eg * edge, eb * edge, 1); }
+  for (let i = 0; i <= 12; i++) putW((i / 12 - 0.5) * w, yBase + 0.015, d * 0.52, 2.05, 1.65, 1.25, 0.65, 1);
+  if (style === 'brightBlue') for (let i = 0; i < 220; i++) { const y = mix(yBase + 0.02, yBase + h - 0.01, rnd()); putW(xAt(y) + (rnd() - 0.5) * wAt(y) * 0.94, y, dAt(y) * 0.52, 2.6, 0.22, 0.72, 1.78, 0); }
+  if (setback) { const ys = yBase + h * 0.72; for (let i = 0; i <= 16; i++) putW(xAt(ys) + (i / 16 - 0.5) * w, ys, d * 0.5, 2.15, er * 1.15, eg * 1.15, eb * 1.15, 1); }
+  if (beacon) putW(xT, yT + 0.036, dT * 0.5, 3.4, 2.9, 0.22, 0.16, 4);
+  if (crane) {
+    const xc = xT - wT * 0.34;
+    for (let i = 0; i < 20; i++) putW(xc, yT + i * 0.0085, dT * 0.5, 1.9, 1.40, 1.05, 0.68, 1);
+    for (let i = -9; i <= 18; i++) putW(xc + i * 0.010, yT + 0.17, dT * 0.5, 1.9, 1.40, 1.05, 0.68, 1);
+    putW(xc, yT + 0.18, dT * 0.5, 3.0, 2.9, 0.22, 0.16, 4);
+  }
+}
+
+building(-3.45, -1.24, 0.26, 0.42, {style: 'warm', winDen: 0.68});
+building(-3.04, -1.14, 0.29, 0.48, {style: 'cool', winDen: 0.70});
+building(-2.66, -1.32, 0.24, 0.30, {style: 'warm', winDen: 0.64});
+building(-2.28, -1.12, 0.125, 0.66, {style: 'altair', skewTop: 0.17, winDen: 0.76, diagrid: true, edge: 1.08});
+building(-2.05, -1.12, 0.118, 0.69, {style: 'altair', winDen: 0.78, edge: 1.08, beacon: true});
+building(-1.74, -1.10, 0.21, 0.30, {style: 'warm', winDen: 0.70});
+building(-1.46, -1.28, 0.24, 0.25, {style: 'warm', winDen: 0.60});
+building(-1.22, -1.16, 0.20, 0.40, {style: 'cool', winDen: 0.68});
+building(-0.98, -1.22, 0.18, 0.46, {style: 'darkGlass', winDen: 0.70});
+building(-0.74, -1.12, 0.13, 0.66, {style: 'cool', winDen: 0.74, edge: 0.96, beacon: true});
+building(-0.50, -1.16, 0.165, 0.88, {style: 'darkGlass', winDen: 0.76, setback: true, edge: 1.02, beacon: true});
+building(-0.30, -1.28, 0.145, 0.48, {style: 'warm', winDen: 0.64});
+building(0.46, -1.28, 0.24, 0.22, {style: 'warm', winDen: 0.60});
+building(0.76, -1.16, 0.22, 0.40, {style: 'cool', winDen: 0.68});
+building(1.02, -1.24, 0.18, 0.34, {style: 'roseWarm', winDen: 0.65});
+building(1.48, -1.12, 0.54, 0.22, {style: 'podium', d: 0.30, winDen: 0.88, edge: 1.12});
+building(1.62, -1.28, 0.27, 0.78, {style: 'darkGlass', d: 0.26, winDen: 0.76, edge: 0.98, beacon: true});
+building(2.04, -1.18, 0.20, 0.42, {style: 'warm', winDen: 0.68});
+building(2.30, -1.10, 0.22, 0.30, {style: 'brightBlue', winDen: 0.80, edge: 1.02});
+building(2.58, -1.22, 0.24, 0.28, {style: 'cool', winDen: 0.64});
+building(2.88, -1.16, 0.17, 0.44, {style: 'warm', winDen: 0.68});
+building(3.22, -1.12, 0.22, 0.60, {style: 'cool', winDen: 0.72, edge: 0.92, crane: true});
+building(3.58, -1.24, 0.26, 0.36, {style: 'warm', winDen: 0.62});
+building(1.92, -1.98, 0.145, 0.52, {style: 'wtc', d: 0.145, winDen: 0.74, edge: 1.05, beacon: true});
+building(2.14, -1.98, 0.145, 0.52, {style: 'wtc', d: 0.145, winDen: 0.74, edge: 1.05, beacon: true});
+
+const ringStyles = ['cool', 'warm', 'darkGlass', 'blue', 'roseWarm', 'emerald', 'altair', 'wtc'];
+for (let k = 0; k < 24; k++) {
+  const a = (k / 24) * TAU, dist = 1.12 + 0.34 * rnd(), bx = Math.cos(a) * dist, bz = Math.sin(a) * dist;
+  if (bz > 0.22 && Math.abs(bx) < 2.2) continue; if (Math.hypot(bx, bz) < 0.96) continue;
+  if (Math.abs(bz + 0.56) < 0.44) continue; // keep straight road 100% clear!
+  building(bx, bz, 0.14 + 0.10 * rnd(), 0.14 + 0.26 * rnd(), {d: 0.14 + 0.10 * rnd(), style: ringStyles[(k + 1) % ringStyles.length], winDen: 0.68, edge: 0.88, bands: true, allWalls: true, beacon: k % 4 === 0, rot: a + Math.PI * 0.5});
+}
+for (let k = 0; k < 36; k++) {
+  const a = (k / 36) * TAU, dist = 1.68 + 0.62 * rnd(), bx = Math.cos(a) * dist, bz = Math.sin(a) * dist;
+  if (bz > 0.35 && Math.abs(bx) < 3.4) continue; if (Math.hypot(bx, bz) < 1.50) continue;
+  if (Math.abs(bz + 0.56) < 0.46) continue; // keep straight road 100% clear!
+  building(bx, bz, 0.17 + 0.13 * rnd(), 0.20 + 0.44 * rnd(), {d: 0.16 + 0.12 * rnd(), style: ringStyles[k % ringStyles.length], winDen: 0.66, edge: 0.86, bands: true, allWalls: true, beacon: k % 3 === 0, rot: a + Math.PI * 0.5});
+}
+for (let k = 0; k < 44; k++) {
+  const a = (k / 44) * TAU + 0.06, dist = 2.65 + 1.35 * rnd(), bx = Math.cos(a) * dist, bz = Math.sin(a) * dist;
+  if (bz > 0.55 && Math.abs(bx) < 4.6) continue;
+  if (Math.abs(bz + 0.56) < 0.48) continue; // keep straight road 100% clear!
+  building(bx, bz, 0.20 + 0.20 * rnd(), 0.18 + 0.52 * rnd(), {d: 0.18 + 0.16 * rnd(), style: ringStyles[(k + 3) % ringStyles.length], winDen: 0.60, edge: 0.80, bands: true, allWalls: true, beacon: k % 4 === 0, rot: a + Math.PI * 0.5});
+}
+for (const side of [-1, 1]) for (let i = 0; i < 8; i++) {
+  building(side * (2.6 + i * 0.38), -1.08 - 0.55 * rnd(), 0.22 + 0.12 * rnd(), 0.18 + 0.36 * rnd(), {d: 0.20, style: ringStyles[(i + (side > 0 ? 2 : 5)) % ringStyles.length], winDen: 0.64, edge: 0.82, bands: true, allWalls: true, beacon: i % 3 === 0});
+}
+for (let k = 0; k < 20; k++) {
+  const a = (k / 20) * TAU; if (Math.sin(a) > 0.28 && Math.abs(Math.cos(a)) < 0.88) continue;
+  for (let r = 0.44; r < 4.8; r += 0.11) {
+    const px_ = Math.cos(a) * r, pz_ = Math.sin(a) * r;
+    if (Math.abs(pz_ + 0.56) < 0.28) continue; // keep straight road asphalt crisp & clean!
+    dotC(px_, 0.022, pz_, 2.3, 1.62, 1.12, 0.52, 3);
+  }
+}
+for (let i = 0; i < 7500; i++) {
+  const a = rnd() * TAU, rr = 0.48 + 4.4 * Math.sqrt(rnd()), x = Math.cos(a) * rr, z = Math.sin(a) * rr;
+  if (z > 0.50 && Math.abs(x) < 4.2) continue;
+  if (Math.abs(z + 0.56) < 0.27) continue;
+  const warm = rnd() < 0.72; dotC(x, 0.015, z, 1.75, warm ? 1.42 : 0.68, warm ? 0.92 : 0.98, warm ? 0.38 : 1.50, 0);
+}
+// ============================================================
+//  3b. Straight 4-lane road (D. R. Wijewardena Mawatha)
+//      Road markings: dark asphalt, solid white edges, dashed lane dividers,
+//      central median, zebra crossings, and warm-white streetlights.
+// ============================================================
+// (ROAD_Z, ROAD_HW, ROAD_X0, ROAD_X1 declared above building())
+// Subtle charcoal asphalt road bed
+for (let i = 0; i < 4200; i++) {
+  const rx = mix(ROAD_X0, ROAD_X1, rnd());
+  const rz = ROAD_Z + (rnd() * 2 - 1) * ROAD_HW;
+  const g = 0.14 + 0.08 * rnd();
+  dotC(rx, 0.008, rz, 1.85, g * 0.96, g * 0.98, g * 1.04, 0);
+}
+// Continuous SOLID WHITE outer edge lines
+for (let x = ROAD_X0; x <= ROAD_X1; x += 0.032) {
+  for (const sgn of [-1, 1]) {
+    dotC(x, 0.012, ROAD_Z + sgn * (ROAD_HW - 0.008), 1.75, 1.52, 1.54, 1.56, 1);
+  }
+}
+// Central concrete median divider and double white center lines
+for (let x = ROAD_X0; x <= ROAD_X1; x += 0.036) {
+  dotC(x, 0.014, ROAD_Z, 1.75, 0.42, 0.43, 0.45, 1);
+  dotC(x, 0.012, ROAD_Z - 0.016, 1.65, 1.48, 1.48, 1.46, 1);
+  dotC(x, 0.012, ROAD_Z + 0.016, 1.65, 1.48, 1.48, 1.46, 1);
+}
+// Broken (dashed) WHITE lane divider lines separating same-direction lanes
+for (let x = ROAD_X0; x <= ROAD_X1; x += 0.34) {
+  for (let d = 0; d < 0.16; d += 0.028) {
+    dotC(x + d, 0.012, ROAD_Z - 0.114, 1.75, 1.52, 1.54, 1.56, 1);
+    dotC(x + d, 0.012, ROAD_Z + 0.114, 1.75, 1.52, 1.54, 1.56, 1);
+  }
+}
+// White zebra pedestrian crossings near the Lotus Tower entrance
+for (const zx of [-0.92, 0.92]) {
+  for (let zOff = -ROAD_HW + 0.022; zOff <= ROAD_HW - 0.022; zOff += 0.032) {
+    if (Math.abs(zOff) < 0.024) continue; // skip median
+    for (let dx = -0.065; dx <= 0.065; dx += 0.022) {
+      dotC(zx + dx, 0.013, ROAD_Z + zOff, 1.72, 1.55, 1.56, 1.58, 1);
+    }
+  }
+}
+// Directional lane arrows (left-hand traffic: +X north side, -X south side)
+for (const ax of [-2.4, -0.25, 2.2]) {
+  for (const [lz, dir] of [[ROAD_Z - 0.065, 1], [ROAD_Z - 0.162, 1], [ROAD_Z + 0.065, -1], [ROAD_Z + 0.162, -1]]) {
+    for (let s = 0; s < 5; s++) dotC(ax - dir * s * 0.016, 0.013, lz, 1.45, 1.32, 1.34, 1.36, 1);
+    dotC(ax + dir * 0.016, 0.013, lz - 0.012, 1.45, 1.32, 1.34, 1.36, 1);
+    dotC(ax + dir * 0.016, 0.013, lz + 0.012, 1.45, 1.32, 1.34, 1.36, 1);
+  }
+}
+// Sidewalks and warm-white streetlights along both curbs
+for (let x = ROAD_X0 + 0.3; x <= ROAD_X1 - 0.3; x += 0.56) {
+  for (const sgn of [-1, 1]) {
+    const lz = ROAD_Z + sgn * (ROAD_HW + 0.032);
+    for (let h = 0; h < 6; h++) dotC(x, 0.012 + h * 0.018, lz, 1.35, 0.58, 0.58, 0.56, 1);
+    dotC(x, 0.120, lz - sgn * 0.025, 2.6, 1.55, 1.42, 1.18, 3); // neutral warm-white street lamp
+  }
+}
+
+// ============================================================
+//  3c. Moving vehicle fleet (left-hand traffic)
+//      Ferrari, Lamborghini, tuk-tuks, motorbikes, and sedans.
+// ============================================================
+const traffic = []; // [lx, ly, lz, size, r, g, b, metaA, metaB] -> split into 3 vec4 attributes
+const tPos = [], tCol = [], tMeta = []; // tMeta: (laneZ, dir, speed, phase)
+function addVeh(laneZ, dir, speed, phase, buildFn) {
+  const local = [];
+  const vp = (x, y, z, sz, r, g, b) => local.push([x, y, z, sz, r, g, b]);
+  buildFn(vp);
+  for (const [x, y, z, sz, r, g, b] of local) {
+    tPos.push(x * dir, y + 0.012, z * dir, sz);
+    tCol.push(r, g, b, 1.0);
+    tMeta.push(laneZ, dir, speed, phase);
+  }
+}
+const mkSedan = (cr, cg, cb) => vp => {
+  // Body lower shell
+  for (let i = -5; i <= 5; i++) for (const sz of [-0.034, 0.034]) vp(i * 0.016, 0.018, sz, 1.75, cr, cg, cb);
+  for (let i = -5; i <= 5; i++) vp(i * 0.016, 0.028, 0, 1.80, cr * 0.9, cg * 0.9, cb * 0.9);
+  // Roof cabin
+  for (let i = -2; i <= 2; i++) for (const sz of [-0.026, 0.026]) vp(i * 0.015, 0.044, sz, 1.65, cr * 0.85, cg * 0.85, cb * 0.85);
+  // Wheels
+  for (const wx of [-0.055, 0.055]) for (const wz of [-0.036, 0.036]) vp(wx, 0.008, wz, 1.55, 0.35, 0.35, 0.38);
+  // Warm-white headlights and road glow
+  for (const wz of [-0.024, 0.024]) {
+    vp(0.088, 0.022, wz, 2.35, 2.0, 1.92, 1.65);
+    for (let b = 1; b <= 3; b++) vp(0.088 + b * 0.045, 0.004, wz * 1.1, 2.0, 0.55 / b, 0.52 / b, 0.42 / b);
+    vp(-0.088, 0.024, wz, 2.15, 2.1, 0.18, 0.14); // bright red taillights
+  }
+};
+const mkFerrari = () => vp => {
+  // Low red coupe
+  for (let i = -6; i <= 6; i++) {
+    const t = i / 6;
+    const hDeck = t > 0.2 ? 0.016 : 0.024;
+    for (const sz of [-0.038, -0.018, 0.018, 0.038]) vp(i * 0.016, hDeck, sz, 1.85, 2.05, 0.16, 0.12);
+  }
+  // Low teardrop cockpit canopy
+  for (let i = -2; i <= 1; i++) for (const sz of [-0.024, 0.024]) vp(i * 0.015, 0.036, sz, 1.75, 0.55, 0.58, 0.68);
+  // Rear engine deck vents and rear spoiler
+  for (const sz of [-0.034, 0, 0.034]) vp(-0.098, 0.028, sz, 1.85, 2.15, 0.22, 0.14);
+  // Wheels
+  for (const wx of [-0.062, 0.060]) for (const wz of [-0.040, 0.040]) vp(wx, 0.008, wz, 1.60, 0.45, 0.45, 0.48);
+  // White headlights and twin round red taillights
+  for (const wz of [-0.028, 0.028]) {
+    vp(0.102, 0.018, wz, 2.55, 2.3, 2.28, 2.15);
+    for (let b = 1; b <= 4; b++) vp(0.102 + b * 0.052, 0.004, wz * 1.15, 2.15, 0.68 / b, 0.66 / b, 0.58 / b);
+    vp(-0.104, 0.024, wz, 2.45, 2.6, 0.12, 0.10);
+  }
+};
+const mkLambo = (cr, cg, cb) => vp => {
+  // Angular wedge coupe (yellow or white)
+  for (let i = -6; i <= 6; i++) {
+    const t = i / 6;
+    const w = t > 0.35 ? 0.034 : 0.042;
+    const y = t > 0.45 ? 0.012 : (t > -0.2 ? 0.022 : 0.026);
+    for (const sz of [-w, 0, w]) vp(i * 0.0165, y, sz, 1.9, cr, cg, cb);
+  }
+  // Steeply raked angular cabin
+  vp(0.025, 0.032, 0, 1.75, 0.45, 0.52, 0.62);
+  for (const sz of [-0.026, 0.026]) vp(-0.018, 0.036, sz, 1.75, cr * 0.9, cg * 0.9, cb * 0.9);
+  // Raised rear wing spoiler
+  for (let s = -3; s <= 3; s++) vp(-0.105, 0.044, s * 0.013, 1.85, cr * 0.95, cg * 0.95, cb * 0.95);
+  for (const sz of [-0.026, 0.026]) vp(-0.098, 0.032, sz, 1.65, 0.4, 0.4, 0.42);
+  // Y-headlights and rear lightbar
+  for (const wz of [-0.028, 0.028]) {
+    vp(0.104, 0.015, wz, 2.6, 2.35, 2.38, 2.45);
+    for (let b = 1; b <= 4; b++) vp(0.104 + b * 0.055, 0.004, wz * 1.15, 2.15, 0.72 / b, 0.72 / b, 0.66 / b);
+  }
+  for (let s = -2; s <= 2; s++) vp(-0.108, 0.024, s * 0.016, 2.25, 2.55, 0.14, 0.10);
+};
+const mkTukTuk = (cr, cg, cb) => vp => {
+  // Sri Lankan three-wheeler (curved roof and compact front)
+  for (const sz of [-0.024, 0.024]) for (let i = -2; i <= 1; i++) vp(i * 0.018, 0.018, sz, 1.85, cr, cg, cb);
+  vp(0.042, 0.018, 0, 1.85, cr, cg, cb);
+  // Rounded high canopy roof
+  for (let i = -2; i <= 1; i++) for (const sz of [-0.022, 0, 0.022]) vp(i * 0.018, 0.052, sz, 1.78, cr * 0.9, cg * 0.9, cb * 0.9);
+  for (const px_ of [-0.036, 0.018]) for (const sz of [-0.023, 0.023]) vp(px_, 0.035, sz, 1.55, cr * 0.85, cg * 0.85, cb * 0.85);
+  // Single front wheel + twin rear wheels
+  vp(0.044, 0.008, 0, 1.55, 0.35, 0.35, 0.38);
+  for (const sz of [-0.026, 0.026]) vp(-0.036, 0.008, sz, 1.55, 0.35, 0.35, 0.38);
+  // Single bright front headlight + twin red taillights
+  vp(0.052, 0.022, 0, 2.25, 2.0, 1.9, 1.55);
+  vp(0.105, 0.004, 0, 1.85, 0.48, 0.44, 0.34);
+  for (const sz of [-0.020, 0.020]) vp(-0.046, 0.020, sz, 2.05, 2.1, 0.16, 0.12);
+};
+const mkBike = () => vp => {
+  // Slim motorbike frame + leaning rider + helmet
+  vp(0.032, 0.009, 0, 1.55, 0.42, 0.42, 0.46);
+  vp(-0.032, 0.009, 0, 1.55, 0.42, 0.42, 0.46);
+  for (let i = -2; i <= 2; i++) vp(i * 0.013, 0.022, 0, 1.65, 1.25, 1.28, 1.35);
+  vp(-0.005, 0.042, 0, 1.75, 1.45, 1.48, 1.55); // rider torso
+  vp(0.006, 0.058, 0, 1.85, 1.85, 1.82, 1.78);  // helmet
+  // Front headlight, road beam, and red taillight
+  vp(0.042, 0.026, 0, 2.35, 2.15, 2.05, 1.75);
+  vp(0.095, 0.004, 0, 1.85, 0.52, 0.48, 0.38);
+  vp(-0.042, 0.024, 0, 2.10, 2.35, 0.14, 0.10);
+};
+
+// Populate 4 lanes at slow speeds (left-hand traffic: +X north, -X south)
+// North fast lane (z = -0.624, +X): Ferrari, Lamborghini, sedan
+addVeh(ROAD_Z - 0.064,  1, 0.42, 0.28, mkFerrari());
+addVeh(ROAD_Z - 0.064,  1, 0.46, 0.66, mkLambo(2.15, 1.75, 0.18));
+addVeh(ROAD_Z - 0.064,  1, 0.26, 0.48, mkSedan(1.35, 1.38, 1.45));
+// North slow lane (z = -0.725, +X): sedans, tuk-tuks, motorbike
+addVeh(ROAD_Z - 0.165,  1, 0.21, 0.14, mkSedan(1.05, 1.10, 1.18));
+addVeh(ROAD_Z - 0.165,  1, 0.16, 0.36, mkTukTuk(0.28, 1.38, 0.56));
+addVeh(ROAD_Z - 0.165,  1, 0.27, 0.54, mkBike());
+addVeh(ROAD_Z - 0.165,  1, 0.17, 0.74, mkTukTuk(1.85, 1.48, 0.25));
+addVeh(ROAD_Z - 0.165,  1, 0.22, 0.90, mkSedan(1.42, 1.40, 1.36));
+// South fast lane (z = -0.496, -X): Lamborghini, Ferrari, sedan
+addVeh(ROAD_Z + 0.064, -1, 0.48, 0.34, mkLambo(2.05, 2.08, 2.15));
+addVeh(ROAD_Z + 0.064, -1, 0.43, 0.72, mkFerrari());
+addVeh(ROAD_Z + 0.064, -1, 0.25, 0.52, mkSedan(0.68, 0.82, 1.18));
+// South slow lane (z = -0.395, -X): motorbike, tuk-tuks, sedans
+addVeh(ROAD_Z + 0.165, -1, 0.28, 0.18, mkBike());
+addVeh(ROAD_Z + 0.165, -1, 0.17, 0.42, mkTukTuk(1.75, 0.32, 0.28));
+addVeh(ROAD_Z + 0.165, -1, 0.22, 0.62, mkSedan(1.22, 1.20, 1.15));
+addVeh(ROAD_Z + 0.165, -1, 0.26, 0.82, mkBike());
+addVeh(ROAD_Z + 0.165, -1, 0.18, 0.94, mkTukTuk(1.92, 1.52, 0.26));
+for (let i = 0; i < 6800; i++) {
+  const c = Math.floor(rnd() * 46) - 23, x = c * 0.19 + (rnd() - 0.5) * 0.06; if (Math.abs(x) < 0.42) continue;
+  const a = rnd() * TAU, r = 0.062 * Math.sqrt(rnd()), z = (x > -2.05 && x < -1.45) ? 0.28 + 0.12 * rnd() : 0.44 + 0.07 * rnd(), underlit = rnd() < 0.38;
+  dotC(x + r * Math.cos(a), 0.080 + r * Math.sin(a) * 0.72, z, 2.1, underlit ? 0.46 : 0.08, underlit ? 0.36 : 0.25, underlit ? 0.10 : 0.09, 2);
+}
+for (let i = -46; i <= 46; i++) {
+  const x = i * 0.105, z = (x > -2.05 && x < -1.45) ? 0.52 : 0.62;
+  dotC(x, 0.062, z, 4.6, 2.35, 1.28, 0.42, 3);
+  for (let k = 0; k < 6; k++) dotC(x, 0.060 * rnd(), z, 2.0, 0.85, 0.46, 0.16, 1);
+}
+
+// ============================================================
+//  4. JET SKI + RIDER + FOAMING WAKE + WAVING SRI LANKAN FLAG
+// ============================================================
+const FLAG_W = 84, FLAG_H = 42, FLAG_BYTES = [169,123,3,173,121,1,165,117,1,154,104,1,148,85,0,144,83,0,150,89,0,152,95,0,156,98,1,159,102,1,163,102,0,167,104,1,175,114,1,190,127,0,201,138,0,192,148,1,196,157,1,199,159,1,190,150,3,186,146,3,199,161,3,207,169,3,209,169,3,201,163,1,209,167,5,205,165,5,197,152,1,207,156,1,216,165,3,188,138,1,154,108,0,150,102,0,148,102,3,148,100,1,146,100,3,146,98,1,150,104,1,154,106,1,186,140,1,213,175,0,218,175,0,218,175,3,207,167,0,194,150,0,171,129,0,161,119,0,167,121,1,171,127,1,178,138,1,196,152,1,203,161,1,205,165,0,209,169,0,211,169,0,213,171,1,215,171,1,213,167,1,209,165,3,192,148,1,165,116,1,154,110,1,186,146,1,211,169,0,216,171,0,218,175,1,216,176,1,218,178,1,218,176,1,218,175,1,218,175,0,215,173,1,211,171,1,209,169,0,205,165,0,205,163,1,201,159,1,196,152,1,186,142,3,175,133,1,180,138,1,203,157,3,142,93,1,114,66,1,121,70,1,149,104,3,168,114,2,174,122,3,173,129,10,114,94,14,108,86,12,110,83,8,110,80,7,111,80,6,116,82,4,118,86,6,125,92,11,131,105,12,140,117,12,147,126,14,193,127,9,210,125,6,198,119,6,188,108,6,191,110,7,216,133,7,229,143,7,231,144,8,226,140,7,229,144,8,229,141,10,211,139,7,202,147,2,196,140,2,173,116,3,143,83,9,136,76,7,135,74,8,132,70,6,130,66,4,134,71,6,142,80,7,144,81,6,174,103,9,203,126,14,207,129,15,207,130,16,200,124,14,190,113,13,175,101,12,169,94,11,175,98,12,177,101,11,183,108,12,192,115,13,196,119,13,198,122,13,200,122,14,196,123,11,191,120,9,192,119,10,195,120,13,183,113,11,153,92,8,137,76,7,151,83,7,187,111,13,202,124,14,207,128,15,208,130,16,208,130,17,207,130,16,207,129,16,207,129,16,205,128,15,203,126,16,201,124,15,197,122,13,193,118,12,188,116,10,184,109,10,179,102,9,173,101,10,161,94,9,179,107,14,174,113,10,137,86,4,125,73,1,134,78,1,142,93,1,150,96,3,170,117,2,163,139,15,0,63,33,0,65,39,0,64,36,0,56,33,0,45,22,0,36,13,0,37,13,0,43,18,0,51,24,0,59,30,0,62,36,147,54,15,201,35,3,173,21,3,164,13,3,170,20,2,200,49,3,220,65,3,220,66,5,218,64,4,218,65,3,220,60,5,201,92,9,168,120,3,155,103,2,154,100,6,84,15,6,68,0,1,65,0,5,75,0,10,85,14,10,63,0,7,70,0,4,79,0,1,106,0,9,133,7,26,132,6,26,132,6,26,137,10,30,136,9,28,132,5,24,132,5,23,133,7,24,131,3,21,130,3,21,131,4,23,130,3,22,127,0,20,124,0,16,111,0,7,108,0,5,117,0,15,125,2,19,108,0,9,81,0,0,87,0,2,116,0,12,129,2,20,129,3,21,132,5,25,135,7,28,136,8,29,136,8,29,136,8,29,134,7,27,131,6,26,129,4,23,126,1,19,121,0,15,118,0,12,113,0,11,105,0,14,106,11,13,95,0,9,90,0,8,114,0,18,78,5,5,117,71,4,125,77,1,128,76,1,157,110,1,150,98,2,156,105,2,162,134,14,3,58,27,0,66,38,3,74,44,3,77,47,5,78,48,5,75,44,2,72,39,2,70,38,2,70,39,0,73,40,0,72,39,158,63,15,208,43,0,177,24,1,170,17,2,172,19,2,204,50,4,226,72,4,225,72,5,223,70,3,223,69,2,225,66,3,222,111,10,196,146,4,169,118,1,168,114,7,111,18,9,100,1,10,145,88,20,195,141,15,216,164,12,169,123,16,81,15,9,86,0,0,114,4,9,143,15,29,137,12,23,126,4,13,139,13,25,146,17,31,146,17,31,146,17,31,146,17,31,143,15,28,141,12,26,140,13,26,134,9,21,125,1,11,113,0,5,106,0,2,120,3,10,131,9,17,140,13,24,142,16,27,131,9,18,131,8,18,138,11,23,137,10,22,128,6,14,121,3,10,123,4,11,129,7,15,132,10,19,132,9,20,131,9,19,128,7,15,127,6,14,125,4,12,125,5,13,126,1,15,122,26,18,179,127,17,194,143,11,161,110,10,129,68,21,94,2,12,68,7,3,124,77,4,130,83,1,126,75,1,176,129,5,168,116,3,144,91,0,148,121,15,11,69,30,0,58,31,2,73,43,2,76,46,2,75,45,5,79,49,6,84,53,5,84,52,4,82,50,0,79,46,0,75,40,164,68,14,220,54,0,188,34,2,177,23,1,174,21,2,203,46,2,230,75,5,229,75,4,225,71,4,224,70,5,225,64,3,231,116,10,229,181,7,218,166,3,218,163,9,154,30,27,141,42,30,226,179,9,228,176,0,228,175,3,235,181,6,130,74,14,82,0,3,122,5,11,148,16,31,140,12,25,123,1,8,130,4,11,142,12,25,147,17,31,147,19,32,147,19,32,145,17,30,143,14,28,140,10,25,127,3,11,109,0,1,102,0,1,114,2,6,128,7,14,135,10,18,147,16,29,152,21,35,150,19,33,146,15,29,145,15,28,143,14,27,132,8,16,117,1,6,111,0,3,112,2,5,117,2,7,121,3,8,122,3,9,123,3,9,126,4,11,128,5,13,132,6,15,126,0,21,160,97,20,230,181,4,207,153,0,193,141,2,206,159,12,88,32,11,61,2,3,129,79,5,127,78,0,122,71,1,176,127,3,189,136,4,159,106,2,124,86,8,10,59,32,2,69,39,1,61,30,2,69,37,2,77,46,1,77,44,2,79,48,5,85,53,5,87,54,0,83,48,0,76,42,167,70,16,232,64,1,204,47,2,188,30,1,183,26,1,201,45,2,231,75,5,234,77,5,230,74,4,229,73,5,228,64,4,230,113,10,232,184,7,233,181,3,228,172,8,148,26,20,131,35,22,215,171,14,240,190,6,230,177,3,215,160,1,142,87,10,83,0,3,125,5,11,150,18,31,144,14,28,127,2,9,126,2,7,139,9,21,150,17,32,151,20,33,149,17,30,147,14,28,144,12,25,129,5,13,108,0,2,103,0,1,111,0,4,123,4,10,129,8,15,137,9,18,152,17,32,155,20,35,152,19,33,150,18,30,147,14,28,147,14,27,138,11,20,123,4,10,113,0,5,111,0,3,112,0,1,116,0,3,121,1,7,127,4,11,134,6,16,138,10,21,144,12,22,131,2,28,178,116,21,231,180,1,204,152,2,207,156,9,196,148,13,72,27,11,64,4,4,133,81,4,131,81,2,122,68,2,189,142,5,194,142,4,186,135,3,132,92,8,3,15,5,2,51,26,6,74,43,4,70,36,2,66,34,2,72,38,1,79,46,0,81,46,4,86,52,2,87,52,0,77,44,170,70,14,238,68,1,215,57,2,196,37,1,189,29,2,199,41,2,231,74,4,234,77,5,230,72,4,230,73,4,229,64,3,227,110,9,225,175,6,220,165,0,215,157,7,145,28,14,133,3,23,146,45,32,158,86,20,148,92,11,164,113,10,160,111,14,91,5,5,124,4,10,151,17,31,149,15,29,131,4,12,127,2,9,137,7,20,151,18,33,154,22,35,151,16,30,148,13,26,138,9,18,119,2,3,109,1,0,111,1,1,116,1,5,127,6,13,133,8,16,137,9,18,152,17,32,157,21,36,151,17,31,148,16,29,146,14,27,143,11,24,138,9,19,129,5,12,122,1,7,121,0,5,121,1,5,125,2,8,132,6,15,142,11,22,148,14,26,151,17,31,153,16,32,134,15,30,194,143,18,185,137,10,148,87,15,148,84,19,85,29,10,58,0,3,84,14,5,146,93,8,129,79,2,120,67,3,195,148,5,203,150,6,193,139,3,152,120,11,1,21,3,0,15,0,3,31,12,4,62,33,4,77,41,3,71,37,3,68,34,2,75,40,1,80,46,2,86,52,0,85,51,172,71,15,238,65,0,221,61,3,202,43,1,196,37,1,197,37,3,229,71,4,235,76,3,225,66,3,228,70,4,228,61,3,223,101,7,217,166,4,211,156,1,212,154,5,156,34,23,151,13,33,141,6,22,107,0,6,87,0,2,84,5,7,126,76,21,109,43,16,118,0,9,152,16,29,152,16,32,133,0,14,128,1,9,137,5,18,153,18,32,156,21,35,152,16,30,147,12,25,133,5,13,119,0,2,118,1,2,118,1,2,123,4,9,129,8,16,130,7,15,134,6,16,148,16,29,153,19,32,149,13,28,145,11,24,141,10,22,141,9,19,141,9,20,139,9,20,137,7,18,136,7,17,140,8,20,146,12,26,151,17,30,155,20,34,155,19,34,153,17,32,141,6,23,134,49,25,141,92,19,98,6,11,109,0,14,79,0,4,75,0,0,86,0,1,90,13,5,133,81,5,126,76,0,128,76,1,185,138,3,210,159,5,195,143,1,162,132,15,4,46,16,0,24,1,1,17,0,0,16,0,2,34,11,4,65,33,4,80,44,3,71,36,1,70,37,0,78,45,0,85,51,177,79,18,239,66,0,222,62,3,210,50,3,202,43,2,197,37,2,211,51,4,240,79,5,223,63,2,219,61,3,217,50,2,208,90,8,210,159,3,215,161,0,228,169,9,164,42,29,145,9,29,128,6,13,113,1,5,109,1,3,97,0,0,83,3,5,87,22,13,114,2,6,149,13,27,147,11,32,129,36,23,122,4,10,136,1,14,151,14,29,157,21,35,153,17,32,144,11,24,123,2,6,118,0,0,126,1,5,128,3,10,130,7,14,129,7,15,128,6,13,128,4,10,140,10,22,149,14,28,148,13,28,148,13,27,148,12,26,149,11,26,149,11,27,150,11,29,153,14,32,153,17,32,153,18,31,153,17,29,151,14,28,143,9,22,133,5,11,126,1,6,120,0,1,108,23,15,113,7,13,112,2,10,95,2,3,94,1,1,92,1,1,79,0,2,70,10,4,131,83,4,136,88,1,144,92,2,166,120,3,206,153,3,207,153,2,162,133,15,5,64,31,0,43,13,1,27,0,1,20,0,1,14,0,0,18,0,2,43,17,4,78,42,4,74,37,0,68,33,0,78,43,179,82,18,248,75,2,227,67,3,216,57,3,205,46,1,203,46,2,194,35,2,222,64,4,235,76,4,220,61,2,212,48,4,217,102,9,229,179,6,234,183,4,236,179,9,163,40,26,143,6,26,131,6,14,122,4,10,113,3,6,98,1,1,89,0,0,93,0,0,107,1,3,129,1,21,181,107,28,172,115,24,119,1,9,135,0,14,146,10,25,155,21,34,154,18,31,139,8,20,114,0,1,119,0,2,125,0,5,133,5,14,130,0,18,127,0,13,124,0,7,123,0,8,138,5,19,147,11,25,153,13,27,148,8,31,141,7,33,145,20,33,150,30,31,149,31,31,144,22,29,140,10,29,139,3,25,145,7,23,145,9,22,141,7,19,137,7,14,131,7,12,123,8,11,110,3,10,102,1,6,106,1,1,110,1,1,93,1,2,81,1,1,61,0,1,76,12,5,149,96,5,160,110,2,172,119,3,148,101,1,191,140,3,211,158,2,165,136,12,3,70,37,0,66,36,2,47,14,1,29,0,1,23,0,0,22,1,0,18,0,1,29,5,5,73,36,1,76,39,0,65,30,170,74,14,253,79,5,235,76,4,222,63,2,208,49,2,207,50,1,202,43,2,195,35,2,223,64,4,237,79,5,236,70,5,236,115,10,234,181,7,230,177,3,234,175,10,164,39,26,149,11,31,149,16,26,140,10,20,125,4,11,106,2,3,90,1,0,94,1,1,95,0,1,127,46,14,242,201,15,156,71,20,125,0,11,133,0,14,136,0,22,154,17,31,154,18,30,133,4,14,111,0,0,115,11,10,126,26,12,117,4,19,142,57,24,131,33,18,121,26,17,141,51,20,130,0,23,136,11,27,130,11,30,154,55,30,200,130,25,202,146,19,196,143,16,193,139,10,177,121,11,171,105,17,144,66,20,123,25,21,112,0,16,114,1,12,108,5,9,100,3,6,98,1,2,107,0,1,117,1,2,107,1,2,81,0,1,81,1,2,74,1,2,70,0,1,92,18,5,170,119,6,178,131,2,192,140,2,131,84,3,175,124,3,207,154,3,172,141,13,3,68,38,1,76,47,3,71,38,1,51,16,1,34,2,1,28,0,1,26,1,1,23,0,2,34,4,4,81,46,0,69,34,159,59,8,243,71,2,240,80,4,235,74,3,216,56,2,210,51,2,214,54,1,203,43,2,193,34,1,207,48,4,212,46,4,205,82,6,204,153,3,208,155,1,226,165,8,163,42,27,150,11,32,154,18,32,155,19,33,144,13,23,118,5,9,96,1,2,94,0,1,87,0,5,161,108,14,232,181,10,147,42,28,132,0,12,131,26,15,166,87,23,144,29,33,140,1,34,118,0,13,106,10,10,165,108,17,212,163,9,184,126,18,216,164,13,214,164,11,203,152,16,227,179,13,188,126,24,167,108,28,140,86,29,216,167,19,202,149,12,148,93,14,102,33,12,170,114,9,174,121,9,143,93,16,185,134,4,169,122,6,133,79,10,93,22,7,89,0,0,111,0,0,120,0,1,107,0,1,85,1,2,69,1,2,80,1,2,79,1,2,78,0,0,91,0,1,119,24,6,188,137,6,185,138,1,196,144,2,118,69,0,160,108,2,200,147,4,170,144,16,3,69,39,0,75,47,3,79,48,3,73,41,2,57,23,2,41,8,1,34,1,1,30,0,1,28,0,2,56,22,1,84,49,160,59,12,229,54,1,229,70,2,241,81,5,231,70,3,215,54,1,216,57,2,217,57,3,205,45,2,190,34,0,189,23,2,187,66,7,190,139,3,196,142,0,215,157,7,163,41,26,149,10,31,143,9,23,147,13,25,153,17,29,140,12,21,110,3,5,90,0,0,98,21,9,182,131,9,199,146,10,146,31,29,132,0,19,143,69,16,243,203,8,192,133,20,186,114,21,184,124,12,187,133,15,191,145,20,199,146,11,233,178,10,222,171,12,226,171,12,204,155,30,215,166,18,238,191,16,147,86,23,201,150,20,149,73,20,71,0,9,91,26,14,84,0,4,124,62,15,161,111,17,76,9,13,164,112,15,176,126,9,183,135,13,163,115,20,143,71,15,100,0,5,91,11,7,82,26,9,66,1,3,80,0,1,87,2,1,83,0,0,100,1,2,112,0,6,135,28,10,197,146,6,191,143,1,198,147,2,110,65,1,141,90,1,187,132,2,168,142,15,4,74,41,0,74,45,3,81,49,5,80,49,3,75,43,2,61,26,1,44,9,0,37,4,1,43,8,0,54,17,1,86,51,175,77,18,231,59,0,212,53,2,227,68,2,241,80,5,228,68,2,214,56,1,218,59,2,220,61,3,205,50,1,196,30,1,190,69,6,189,137,3,189,133,0,197,143,7,154,36,21,152,12,32,146,13,25,133,5,14,138,9,18,149,14,26,132,8,14,95,0,1,111,46,11,191,141,7,173,117,9,137,19,27,151,10,29,121,13,16,196,139,18,250,198,2,253,198,1,227,171,0,202,149,8,173,126,28,190,139,18,214,165,17,203,156,23,221,170,16,219,168,19,238,182,7,234,180,7,151,87,22,185,119,22,174,119,14,135,81,13,126,75,16,60,1,10,89,30,15,96,17,9,83,15,10,103,44,14,87,12,7,113,51,18,99,23,13,149,92,15,132,86,16,138,93,12,142,98,17,74,5,5,93,0,1,87,1,1,107,1,3,120,2,7,120,0,9,134,29,11,200,149,7,194,145,2,198,147,2,120,75,1,132,79,1,162,105,1,160,130,14,7,76,42,0,75,46,2,79,47,4,82,50,3,81,48,2,72,39,1,53,18,1,44,9,1,66,30,0,83,46,0,85,51,180,81,18,248,77,2,221,62,4,211,51,2,223,65,2,237,80,3,227,68,3,216,55,0,217,59,1,219,62,4,211,46,2,200,81,7,194,144,2,191,135,1,188,133,6,132,26,11,142,7,23,154,19,32,141,12,22,127,1,10,134,4,14,145,12,23,116,0,11,122,57,10,198,143,6,161,107,8,119,7,16,155,16,32,137,11,22,118,18,18,185,122,20,216,164,19,195,140,16,210,156,4,207,152,4,213,157,5,239,183,5,234,180,9,219,168,16,222,168,15,189,140,24,202,157,18,182,108,23,124,22,27,187,136,9,198,145,4,128,74,13,120,69,15,72,11,7,66,0,3,70,0,3,71,0,2,89,6,3,94,12,5,90,15,6,67,3,6,83,27,10,105,49,9,92,22,8,99,1,3,92,1,0,107,0,3,124,1,8,125,2,10,121,0,11,136,31,13,202,151,7,191,144,1,189,139,2,131,86,1,138,86,1,142,86,1,141,107,11,9,71,37,1,78,50,1,79,47,2,82,50,4,83,51,3,78,46,1,63,28,0,52,17,2,75,39,1,93,58,0,81,49,177,78,18,250,79,3,236,79,5,225,67,4,213,53,1,218,59,2,234,75,5,231,71,4,218,58,2,217,58,1,219,54,4,214,96,8,205,156,3,198,143,0,193,138,6,117,23,6,116,0,6,146,15,26,155,19,31,140,9,19,121,0,6,131,5,12,134,0,20,143,76,15,194,140,4,157,106,12,97,1,6,142,5,21,145,44,33,163,111,26,145,79,25,132,58,34,120,31,29,165,111,15,215,159,5,191,142,17,210,161,23,191,145,27,196,147,23,211,158,16,195,145,21,206,160,21,182,111,25,121,25,22,159,112,20,125,64,12,151,96,13,167,117,10,159,111,13,169,123,14,171,124,15,138,93,15,126,81,12,130,83,12,127,79,13,134,87,14,130,78,13,84,10,8,98,0,3,100,1,0,109,1,3,127,2,9,126,2,9,122,2,7,119,0,9,135,29,12,196,144,7,184,135,1,182,132,2,127,80,1,146,94,2,139,86,1,124,86,8,8,51,22,2,75,43,3,81,49,1,81,49,4,86,52,5,83,51,3,77,41,0,63,28,2,73,38,2,89,54,0,75,39,167,69,14,244,72,1,236,79,4,240,82,5,233,75,7,219,60,4,216,55,2,227,68,5,232,73,4,221,61,2,217,50,2,218,100,9,216,167,4,209,155,0,203,145,6,122,24,6,99,0,0,121,5,10,149,15,26,154,19,31,134,7,16,119,0,0,123,0,14,172,102,21,198,147,2,151,99,15,88,0,4,117,0,9,147,51,29,216,177,20,208,165,14,204,159,25,172,124,32,155,111,26,191,140,15,208,150,6,214,164,18,208,156,18,206,154,18,191,143,23,191,141,20,219,173,22,150,75,26,108,3,9,94,16,12,87,0,2,85,0,4,110,13,11,154,44,27,165,57,30,155,46,23,147,30,25,118,15,16,79,2,2,75,0,3,76,7,6,142,88,14,170,115,16,97,4,3,111,0,3,134,6,15,134,6,17,132,7,16,129,6,14,121,0,12,130,25,11,183,132,6,176,126,2,183,132,2,120,73,1,146,94,2,149,97,2,121,79,7,5,27,8,1,62,30,5,82,47,3,83,50,3,85,52,5,86,53,4,83,50,1,75,40,2,71,34,2,78,42,0,66,31,147,50,10,214,41,1,206,47,2,216,59,3,230,73,6,239,81,6,233,74,4,218,58,2,220,60,2,230,71,5,224,58,2,216,98,9,218,168,4,217,163,2,211,154,8,131,26,7,105,0,0,107,0,2,126,4,11,151,16,28,153,17,33,130,3,10,103,0,3,175,109,17,223,170,5,148,96,14,87,0,5,100,0,0,131,36,20,162,88,29,171,108,19,184,128,16,212,166,20,188,134,20,190,141,13,198,145,11,189,138,24,202,154,27,181,135,27,191,144,22,217,164,16,205,158,23,110,42,21,99,0,2,94,0,0,95,0,0,103,0,0,130,0,14,150,5,29,147,2,31,146,0,30,143,0,23,151,5,29,120,0,14,83,0,0,76,0,5,153,95,13,178,130,14,106,4,9,146,11,25,152,19,31,150,18,32,146,18,30,143,17,28,136,8,26,144,35,17,197,145,6,190,143,1,196,147,2,120,73,1,142,90,1,154,103,2,127,86,8,5,13,4,0,39,14,4,72,38,3,84,51,3,84,52,5,86,53,3,86,52,2,82,48,2,71,35,1,63,26,0,51,16,126,26,5,185,11,2,167,8,2,170,13,1,182,23,2,199,40,3,221,62,5,235,76,6,230,70,5,220,60,3,225,58,3,226,110,10,220,170,4,217,163,0,217,160,8,143,26,11,118,0,2,108,0,1,107,0,2,127,6,14,152,17,30,151,14,28,107,0,5,152,92,10,237,183,5,163,112,12,82,0,3,100,0,0,107,0,5,134,3,26,142,9,30,115,0,15,123,33,25,153,85,24,187,139,18,179,131,26,187,136,18,182,135,23,197,149,27,194,145,23,198,143,16,176,126,17,111,52,17,93,15,11,97,16,6,105,17,6,116,16,9,121,18,12,117,23,10,125,34,13,147,50,24,159,63,27,155,58,23,165,75,26,154,88,13,168,114,11,174,123,15,120,30,15,146,12,30,158,23,38,153,21,33,151,19,33,147,19,32,146,19,31,141,13,32,155,44,24,214,162,8,207,159,2,214,164,4,123,76,0,141,89,2,154,102,1,134,97,9,4,13,3,0,17,2,2,49,20,5,77,43,5,85,53,5,86,53,5,86,53,5,85,52,2,75,37,2,44,11,0,32,6,116,13,6,177,6,2,166,8,1,167,9,2,167,8,2,164,6,2,167,9,2,184,25,4,211,54,5,231,74,5,228,60,5,219,102,8,225,176,4,220,168,1,216,159,7,148,26,14,129,0,10,120,0,3,109,0,0,110,1,3,133,9,17,158,19,32,124,0,25,141,78,13,222,168,2,180,122,14,82,0,4,95,0,1,98,0,0,117,3,6,144,7,28,140,34,26,171,105,16,198,152,30,208,155,13,193,142,10,199,147,18,177,128,21,163,116,22,191,136,7,180,125,5,171,118,10,157,110,22,163,116,22,194,142,9,210,158,11,214,160,9,201,149,8,178,128,6,177,128,5,189,139,4,210,161,6,234,186,9,235,187,4,244,190,5,238,182,4,171,112,17,134,7,30,158,20,35,150,17,30,147,15,27,146,13,28,141,13,26,138,11,24,133,5,23,145,35,18,207,155,6,201,153,1,210,159,3,135,84,1,145,91,1,152,99,1,137,102,10,6,26,5,0,14,0,1,26,4,3,55,24,5,80,45,4,86,53,4,86,53,4,86,52,4,74,37,2,32,3,0,22,2,116,12,5,180,11,1,175,15,2,180,20,4,182,24,2,184,27,2,184,26,3,178,19,3,172,12,3,182,22,3,212,46,6,231,115,10,225,175,6,221,167,2,221,165,8,145,26,13,130,0,11,132,0,10,120,0,2,108,0,0,113,2,6,134,7,22,170,90,29,170,125,29,190,136,9,165,116,20,149,82,20,93,6,5,96,1,1,95,0,1,121,36,17,227,176,20,233,180,6,204,153,11,198,150,26,179,130,21,182,133,21,207,157,18,196,145,15,167,117,21,171,119,14,160,111,17,175,120,9,194,135,0,207,153,3,232,178,4,240,184,2,235,178,3,208,151,1,180,123,1,187,129,2,194,139,2,205,150,2,226,170,5,232,175,2,238,181,2,247,196,10,164,76,30,146,5,33,147,15,28,143,11,24,138,6,19,135,5,18,138,8,20,131,4,19,138,30,17,191,140,9,176,126,6,175,124,7,146,97,1,153,100,2,148,96,1,134,97,10,6,38,8,0,30,3,2,19,0,1,31,7,3,59,27,4,82,48,3,85,52,4,85,52,4,75,38,2,31,3,0,22,2,118,15,5,184,13,2,172,11,3,171,10,2,172,12,1,175,16,2,182,21,2,188,27,2,191,30,4,186,27,4,178,12,2,192,70,7,224,175,7,231,176,4,220,163,9,148,29,17,129,0,11,132,0,11,131,1,11,120,1,3,109,0,0,104,1,9,179,114,22,206,160,26,174,130,22,164,118,19,164,113,19,109,6,10,98,0,1,89,8,8,163,114,13,221,166,2,237,181,6,222,166,3,216,162,6,227,172,6,211,153,2,217,161,1,229,174,2,220,165,4,205,148,1,192,134,2,186,129,1,185,128,0,194,138,1,216,162,2,236,181,4,241,185,4,238,182,5,212,155,3,182,125,1,187,130,1,200,142,3,201,144,4,213,159,6,225,170,6,244,190,5,193,129,20,141,5,35,150,12,27,141,7,19,135,6,16,126,8,15,115,7,12,95,3,7,92,15,7,134,82,7,117,67,1,122,70,1,155,108,1,166,113,1,153,101,0,131,93,9,7,36,8,0,43,11,1,34,3,1,24,0,1,36,8,2,60,28,4,79,42,3,83,49,4,78,44,3,35,8,0,26,2,121,20,5,188,16,3,175,15,3,170,9,1,163,2,1,159,0,1,158,0,2,159,1,2,163,3,2,170,11,2,181,17,4,182,62,7,184,132,4,208,154,3,231,173,11,152,33,18,132,0,15,133,1,12,133,0,12,132,1,10,120,0,3,109,0,0,100,0,8,134,71,26,180,143,34,147,111,34,117,75,27,107,19,10,100,0,2,110,43,13,189,138,9,185,130,0,215,159,3,238,182,6,222,163,2,225,169,1,226,172,4,206,151,3,213,157,3,231,175,2,231,173,1,216,160,3,202,146,3,192,135,2,188,131,2,194,139,2,218,163,3,238,181,4,243,186,5,244,187,4,222,168,4,184,127,2,175,118,1,189,133,2,194,138,3,198,141,3,211,156,5,170,111,15,112,2,15,121,4,11,113,5,8,101,3,4,86,0,0,78,0,0,69,0,1,71,10,4,119,67,4,111,60,0,112,60,1,166,116,1,181,127,3,167,115,1,133,95,10,5,33,5,0,42,8,1,46,12,1,37,6,1,30,2,1,37,11,3,56,23,3,70,36,3,77,43,3,43,13,0,29,3,126,23,6,191,20,2,186,27,1,196,36,2,197,38,2,188,28,3,174,15,3,158,3,3,150,0,1,149,0,1,150,0,2,160,39,6,179,128,8,184,128,2,195,136,6,158,37,25,139,5,21,133,4,14,133,2,12,131,0,10,131,1,11,123,0,4,103,0,0,122,65,22,183,143,32,111,88,41,159,120,31,181,130,10,101,31,12,117,53,13,189,137,7,186,129,5,187,130,2,217,161,2,232,177,10,198,147,17,200,149,19,201,152,18,187,138,16,189,141,21,219,166,12,234,178,2,225,171,3,215,160,2,202,147,2,192,135,1,191,136,0,208,154,2,230,174,4,241,185,3,246,189,5,233,178,6,193,139,4,170,114,2,176,119,1,182,125,3,191,136,4,127,66,13,85,0,0,90,0,0,86,0,0,82,0,0,80,1,1,76,1,0,65,0,1,66,9,3,122,72,4,124,73,2,116,63,2,170,121,0,188,135,2,180,130,2,143,106,11,5,32,5,0,39,7,0,46,12,0,48,13,1,42,7,2,36,5,1,39,7,2,47,14,2,57,23,1,46,13,0,34,4,130,28,6,204,32,1,216,57,2,236,75,5,239,79,4,238,78,6,234,73,5,219,60,4,200,41,3,177,19,2,158,0,2,148,27,4,149,98,5,168,114,5,184,128,10,120,24,8,137,9,22,146,13,24,132,3,13,131,2,11,130,0,10,131,0,11,119,0,4,109,35,13,152,112,29,103,76,36,182,140,30,237,176,2,185,132,8,127,85,20,179,126,9,185,126,5,187,130,7,182,127,6,177,132,24,223,171,16,221,165,6,225,168,3,238,181,3,204,153,17,196,145,18,235,177,0,235,179,0,238,184,1,233,183,2,223,173,4,203,148,4,191,135,4,200,145,1,218,162,3,234,177,4,244,187,7,243,188,7,222,166,4,194,136,3,180,122,3,171,121,10,90,23,9,84,0,0,86,1,0,82,1,0,78,1,0,76,0,0,77,0,0,71,0,0,92,16,5,182,128,7,192,144,2,188,137,4,172,123,0,190,138,2,187,134,2,151,115,12,5,38,9,0,40,9,1,46,12,1,49,14,2,49,16,2,46,13,0,42,7,0,37,4,2,34,2,1,35,5,0,42,11,145,47,8,235,64,3,240,80,4,241,80,5,239,78,5,238,77,3,236,75,2,233,74,2,233,73,3,229,68,4,212,45,4,185,62,6,162,109,3,146,92,1,164,108,10,113,24,7,98,0,1,143,13,23,149,15,26,131,5,14,128,1,10,129,0,7,125,12,14,132,69,25,158,112,19,107,55,22,136,76,19,249,195,8,230,176,3,186,133,8,148,100,19,185,128,3,185,128,2,164,114,19,170,119,13,211,154,0,233,179,6,225,170,3,225,169,1,204,155,23,226,174,11,234,183,1,223,172,8,196,136,16,174,95,20,154,69,25,177,127,24,197,150,19,178,129,17,187,134,10,209,152,1,221,163,3,234,177,5,243,188,6,244,188,7,241,187,5,171,110,19,100,0,6,106,0,3,101,1,1,98,1,0,99,0,2,107,1,5,116,3,8,122,4,17,149,41,20,212,158,7,194,145,1,198,147,2,180,131,1,196,145,2,194,140,1,157,125,13,4,50,18,0,46,14,1,48,15,0,50,16,2,53,20,2,53,19,1,50,14,1,44,9,0,35,3,0,29,0,0,49,19,175,79,16,254,80,3,236,76,4,232,72,4,229,68,4,227,66,4,225,64,3,223,63,2,223,63,3,224,64,2,225,60,2,225,107,8,211,159,6,176,122,2,151,97,5,96,20,7,96,0,1,106,0,2,142,13,22,153,18,30,136,8,17,129,1,10,122,0,6,128,44,18,202,155,18,104,20,10,111,30,12,170,121,17,226,173,13,241,185,4,188,139,11,154,111,18,184,131,5,167,115,14,173,120,14,190,131,4,197,142,1,230,174,5,225,173,14,188,145,26,206,149,13,174,95,24,143,38,27,131,1,24,137,0,26,131,0,27,166,89,22,242,196,6,223,167,8,188,141,22,185,135,16,208,152,1,206,150,0,210,155,2,223,167,3,235,186,7,152,62,25,138,0,18,132,4,13,131,3,11,132,5,14,139,8,21,144,13,27,147,17,31,143,13,33,146,36,20,190,138,5,178,128,1,191,139,1,193,146,1,210,160,3,208,154,2,165,137,13,4,65,30,0,60,30,1,55,22,2,52,21,0,54,22,1,57,22,1,57,22,1,55,19,0,49,12,0,43,8,0,40,8,166,64,10,250,78,5,236,76,3,233,72,5,229,69,2,226,67,3,225,65,4,224,64,2,225,64,2,226,65,1,225,60,2,224,108,8,230,179,5,224,168,2,190,133,6,85,22,6,82,0,2,99,1,0,106,1,3,138,10,19,155,19,31,142,8,21,124,20,13,133,58,16,200,152,16,130,50,15,109,17,12,90,0,6,120,43,13,206,152,15,216,160,18,130,52,21,105,34,9,132,84,18,159,109,14,188,128,6,188,131,7,200,147,3,158,98,20,139,37,31,133,9,24,130,0,19,149,7,28,155,17,30,149,14,26,147,8,24,130,4,23,175,110,21,238,186,4,234,175,3,204,153,19,171,118,23,200,145,8,210,158,2,202,147,0,203,155,6,133,37,18,140,0,20,144,11,22,146,14,27,149,16,31,152,19,33,150,21,34,147,19,32,131,5,21,128,22,9,180,129,4,175,126,1,191,138,2,187,142,1,209,157,4,206,153,3,167,139,15,6,69,35,2,70,39,4,69,35,5,65,32,3,57,26,2,56,23,2,58,23,2,60,24,1,60,24,0,56,20,0,44,11,135,34,5,215,43,2,222,62,3,231,72,4,234,76,3,235,77,4,235,77,5,234,76,3,234,74,3,236,74,4,236,70,3,235,120,9,238,187,6,236,182,2,228,170,8,121,28,7,68,0,0,90,2,2,97,0,0,107,0,2,130,6,13,148,11,29,140,49,36,185,143,22,224,171,4,180,134,25,123,32,17,116,0,0,101,0,1,103,8,10,124,12,18,145,7,26,128,0,14,83,0,4,126,71,13,186,131,4,182,125,6,161,110,17,89,0,7,118,0,7,147,12,25,150,15,27,139,9,19,141,9,19,150,16,28,155,19,33,152,13,29,129,5,28,187,125,19,234,179,1,212,158,13,113,11,22,124,24,14,169,104,16,208,155,7,212,160,3,153,83,20,133,6,25,154,19,33,154,22,35,154,22,36,151,19,33,143,15,28,133,7,19,117,0,8,122,21,6,181,129,4,178,128,2,195,142,3,176,131,3,197,144,6,198,146,4,157,124,14,5,38,17,2,38,14,5,47,20,5,39,13,6,39,15,5,67,34,2,60,26,2,62,27,0,61,26,0,57,23,0,49,16,139,42,7,202,30,1,187,28,2,197,39,2,205,45,3,211,51,2,221,63,3,234,75,5,238,78,4,239,79,5,237,73,4,237,123,9,242,191,5,244,189,4,242,181,10,154,33,15,95,0,3,72,1,2,91,1,1,96,1,0,105,0,1,125,6,10,138,6,26,143,60,31,192,145,21,123,38,17,119,0,7,130,1,7,119,0,4,108,0,1,108,0,2,126,6,13,149,15,25,137,5,17,109,21,11,179,128,9,187,131,0,152,99,10,105,34,14,101,6,5,108,0,2,131,9,16,150,17,28,148,14,26,138,8,19,140,8,19,148,15,26,147,6,33,161,72,29,238,191,7,230,175,4,201,148,20,135,35,24,114,0,17,186,131,17,232,177,1,241,191,11,176,110,31,146,14,35,153,20,34,148,16,28,139,10,20,131,5,14,124,3,10,115,0,7,124,23,8,183,132,5,180,132,1,198,146,3,140,95,1,158,105,2,157,106,1,126,88,9,4,11,3,0,10,0,1,11,0,0,15,0,2,22,1,5,58,28,4,75,41,4,71,37,2,75,38,0,70,36,0,70,35,162,68,13,225,52,1,197,38,2,191,33,1,194,35,2,195,37,2,205,46,1,231,71,2,240,80,4,239,79,5,238,72,4,238,123,10,233,183,5,227,172,3,233,174,10,167,40,26,129,0,12,78,0,0,71,1,2,90,1,1,98,1,0,105,0,3,119,3,7,144,10,28,135,23,27,132,0,12,132,1,9,127,0,10,129,0,10,123,0,5,111,1,2,106,0,2,114,0,9,139,0,22,128,12,25,187,135,12,197,140,2,180,126,9,127,78,17,79,7,7,99,1,3,106,0,2,113,3,5,136,11,20,153,17,29,150,14,27,140,4,19,132,0,18,141,50,24,237,186,8,240,191,6,177,99,27,146,9,35,134,0,34,188,122,22,252,204,5,193,129,21,147,30,32,147,11,28,144,11,24,139,7,18,133,5,14,129,5,13,126,4,11,116,0,8,125,24,9,186,134,7,183,136,1,200,149,2,118,69,1,136,81,2,139,86,1,120,79,9,5,11,5,0,11,3,2,13,2,1,15,2,1,23,1,0,28,2,4,59,27,5,74,39,4,77,41,1,86,50,0,83,47,177,78,17,245,73,2,220,61,4,209,48,2,210,49,2,222,64,3,229,72,2,233,75,3,233,71,5,239,79,5,239,72,4,216,100,10,186,136,4,172,116,0,179,121,6,128,25,12,128,1,13,100,1,4,64,0,0,73,1,1,89,2,1,99,1,1,104,0,1,121,2,8,150,12,29,143,9,21,142,10,21,129,2,11,127,0,8,128,1,8,123,0,7,119,23,10,129,57,9,129,50,10,178,111,20,241,188,8,207,154,13,105,25,14,94,0,1,90,0,0,82,2,2,91,2,3,103,1,2,105,1,2,115,3,7,132,9,20,149,38,30,149,41,26,171,99,21,233,181,3,220,171,7,133,32,24,151,38,24,166,83,25,220,162,13,243,196,6,148,59,25,138,0,24,145,9,23,141,7,20,136,7,16,133,6,15,130,5,13,125,5,12,116,0,8,125,24,9,185,134,6,184,136,2,201,150,3,99,52,1,123,71,2,136,85,1,119,80,8,5,10,5,0,4,1,1,2,0,1,6,1,2,24,2,1,29,1,1,27,1,4,63,31,4,74,36,1,70,35,0,75,41,169,70,14,239,68,0,231,73,5,231,71,5,229,68,2,239,78,4,237,76,3,211,54,2,214,55,1,242,82,4,217,52,3,174,53,7,159,108,4,156,101,1,158,102,8,90,19,5,83,0,0,99,2,3,77,1,1,58,1,1,73,2,1,90,1,1,98,0,0,103,0,0,133,7,17,147,14,25,142,13,22,148,16,26,131,4,14,127,0,6,119,11,11,170,121,24,200,157,13,181,135,14,192,144,10,203,150,11,209,157,22,126,16,19,118,0,1,108,0,0,98,1,1,86,0,1,84,1,2,93,2,2,99,0,1,112,38,14,163,118,21,190,143,18,214,163,20,214,158,18,213,157,19,156,110,28,193,148,23,213,167,17,212,162,17,209,156,16,181,130,24,128,13,21,143,4,19,140,7,18,136,8,17,132,6,15,129,5,13,125,4,11,117,0,9,126,25,9,186,134,6,183,135,2,202,150,3,99,50,1,112,59,2,126,74,1,117,78,9,6,8,5,0,0,1,1,0,1,1,9,3,2,24,2,1,32,1,2,31,1,2,29,2,5,61,28,1,77,40,0,68,35,165,66,12,235,63,1,225,65,2,230,72,2,234,76,3,230,70,3,218,57,2,207,47,2,222,63,3,235,73,7,179,11,2,153,33,5,153,102,3,151,95,2,151,96,6,85,20,6,70,0,2,84,1,1,85,1,1,67,1,1,62,1,1,74,0,3,82,0,4,92,0,1,109,0,2,145,13,24,137,6,16,151,18,29,150,16,30,137,7,16,124,7,8,122,16,13,128,17,16,123,11,14,116,15,13,104,8,9,119,18,13,143,11,26,143,9,21,127,3,9,115,1,3,106,0,2,93,1,0,83,0,0,83,1,1,92,15,10,99,10,7,100,9,6,97,10,7,108,11,13,128,22,23,142,30,29,151,39,43,145,36,45,141,38,40,138,30,36,140,34,29,134,8,14,128,2,16,134,2,16,136,7,17,132,7,15,129,6,13,125,5,12,117,0,9,126,25,9,187,136,8,186,138,2,204,153,2,138,91,3,140,88,4,121,69,1,111,70,8,6,7,4,0,4,0,0,8,1,0,16,3,1,25,1,1,30,1,1,33,1,2,32,1,1,30,2,1,57,24,0,78,43,165,68,14,233,60,0,224,64,1,225,65,0,222,63,0,217,59,2,215,55,3,219,60,3,237,75,8,189,31,4,150,0,1,147,30,5,151,99,3,150,93,3,154,96,6,90,21,7,73,0,2,81,1,1,84,0,0,77,0,1,66,0,2,65,10,8,79,27,15,81,0,2,91,0,0,129,8,15,143,9,20,137,8,17,155,19,31,153,17,29,143,10,21,129,0,10,127,0,8,132,0,10,131,0,11,124,0,8,113,0,4,117,2,6,131,8,15,141,10,21,135,5,15,118,2,6,101,0,1,89,0,0,81,0,1,76,0,2,78,0,1,91,0,1,100,0,1,98,0,0,97,0,0,106,0,3,120,1,9,139,7,18,146,9,23,145,8,22,140,2,17,134,0,15,124,46,25,124,29,20,123,0,9,131,1,13,131,5,14,126,4,11,117,0,9,126,25,9,185,135,7,184,136,1,203,152,3,163,118,1,182,129,4,140,88,2,111,69,8,5,6,4,0,8,1,1,12,2,1,17,1,1,22,1,2,25,1,1,31,1,2,33,1,2,33,2,0,30,0,0,43,14,167,67,14,242,70,4,227,67,4,225,65,4,223,63,3,224,64,4,226,67,5,223,66,8,187,29,4,149,0,0,153,1,2,159,37,7,157,106,3,152,96,1,160,103,8,98,24,7,84,0,1,81,0,1,69,0,5,67,4,8,86,27,11,130,83,16,81,29,11,66,0,2,83,1,0,105,1,3,146,13,24,134,3,14,149,14,27,153,17,31,153,17,31,149,15,27,136,7,17,128,0,10,131,0,10,132,2,12,128,2,11,119,1,7,110,0,3,113,2,5,120,3,9,113,3,6,102,1,1,91,1,0,84,0,0,79,0,2,77,1,2,75,1,1,78,1,1,87,1,2,96,1,2,95,1,1,89,0,0,92,0,0,105,2,4,125,8,13,144,14,23,147,8,25,137,41,22,177,132,23,132,48,16,118,13,14,114,1,12,118,0,12,117,0,9,125,24,8,183,132,6,181,133,2,200,149,2,193,146,3,199,145,4,154,102,1,119,78,8,6,8,6,0,10,1,2,16,1,1,18,1,1,20,1,1,19,2,1,20,2,2,25,2,2,32,2,1,30,1,0,28,2,132,24,5,206,36,3,207,47,4,210,50,5,208,49,4,203,44,5,192,32,5,168,10,2,156,0,1,165,6,2,163,1,2,154,33,5,153,102,3,159,105,1,169,115,7,108,23,5,87,2,4,118,55,15,131,80,11,147,97,9,176,125,7,145,93,10,64,0,7,65,0,2,68,1,1,85,0,0,126,7,13,144,11,22,135,3,16,153,17,31,152,18,31,152,16,32,151,17,32,143,13,25,134,4,16,130,0,10,129,1,10,126,2,10,120,1,7,111,0,4,105,1,2,106,2,3,107,2,3,100,1,1,97,1,0,91,0,0,86,0,0,79,2,0,73,1,2,71,0,1,73,1,2,82,1,3,88,2,2,90,1,1,85,0,0,83,0,0,95,1,1,123,6,13,126,6,24,189,132,20,226,177,9,191,140,10,176,122,12,142,75,18,108,5,10,125,21,8,182,130,6,178,129,2,198,146,2,180,133,1,183,131,2,160,108,1,127,85,8,5,13,6,0,15,1,1,19,0,2,21,2,1,21,1,1,20,1,2,20,2,1,19,2,1,25,1,0,28,2,0,24,3,124,24,6,184,12,2,165,6,1,164,5,1,163,3,3,161,3,2,158,1,2,159,1,1,166,7,2,158,3,1,147,0,2,148,33,4,158,106,3,164,111,1,175,117,7,107,16,5,101,29,11,186,137,10,184,127,1,196,141,2,193,137,0,131,80,12,71,0,5,77,0,3,73,1,3,72,1,1,93,0,0,139,12,21,143,9,22,138,5,18,151,18,31,152,18,33,149,16,30,149,17,30,149,17,29,143,12,24,135,8,18,131,5,14,127,4,12,124,4,10,118,3,7,117,3,7,117,3,7,118,4,8,120,4,9,117,3,7,110,2,5,98,1,1,89,1,2,87,1,1,85,1,2,79,1,1,71,1,1,71,1,2,83,1,1,86,2,1,79,0,1,79,0,0,79,0,4,154,96,17,231,177,6,226,171,4,213,160,1,202,159,7,114,38,11,116,12,6,179,128,6,176,127,1,200,148,3,153,105,1,166,115,3,161,109,2,131,91,9,5,20,6,0,19,1,1,21,2,0,21,2,0,23,2,1,27,1,1,29,2,0,26,3,1,17,1,0,20,2,0,22,3,120,18,4,184,17,2,163,8,1,154,2,2,153,0,2,152,1,1,152,0,1,160,3,3,153,3,1,144,0,0,146,0,2,151,34,6,156,105,3,158,106,0,167,112,6,105,18,6,86,9,8,169,122,15,220,169,5,227,174,4,208,158,9,117,58,14,83,0,2,92,1,1,93,1,2,87,1,1,79,0,0,98,1,2,140,14,22,141,11,22,134,5,17,147,15,29,149,18,31,149,16,30,147,15,29,146,14,29,146,15,29,145,15,28,144,14,26,141,13,24,139,11,22,139,11,23,139,12,23,144,14,26,145,15,26,139,12,21,131,6,14,120,2,7,107,1,3,94,1,1,88,0,0,82,1,0,76,1,2,63,1,2,52,1,1,68,1,2,83,1,1,78,1,1,65,0,0,94,42,11,178,127,7,201,145,4,223,172,6,197,152,18,106,15,16,113,15,5,171,120,4,179,130,2,207,156,5,165,120,1,171,121,1,162,111,2,133,96,10,1,23,6,0,22,2,0,23,1,0,22,1,0,21,1,0,28,1,0,32,5,0,31,9,0,21,5,0,12,2,0,12,3,112,10,5,177,10,2,161,7,1,148,0,1,144,0,1,144,0,1,152,0,2,147,0,1,137,0,1,142,0,0,146,0,2,148,32,5,150,100,3,150,97,0,155,102,7,92,19,7,72,0,2,91,26,11,138,74,13,169,105,15,136,68,19,89,2,8,91,0,0,93,0,1,100,0,4,99,0,3,83,0,1,72,0,0,93,0,1,130,9,19,139,9,24,129,2,18,136,7,25,143,12,31,143,13,32,142,11,30,139,8,27,136,7,26,136,7,26,139,10,28,142,11,30,143,12,31,142,11,31,139,10,28,134,6,22,128,2,15,120,0,10,108,0,4,96,0,0,89,0,0,87,0,0,84,0,0,78,0,1,66,0,1,54,0,1,46,0,1,61,0,1,75,0,1,76,0,0,63,0,5,88,42,12,113,68,10,105,54,10,102,33,15,117,0,23,137,29,18,191,139,6,195,149,3,206,156,4,183,140,3,180,130,3,163,114,0,137,100,12,20,39,9,15,38,6,16,39,3,16,35,4,17,32,4,17,38,6,19,46,11,20,48,14,20,47,13,19,40,10,13,27,5,111,16,5,168,17,5,159,19,4,144,9,4,137,8,3,142,10,3,137,7,2,128,6,2,134,8,3,140,9,4,143,6,5,143,37,7,144,94,3,142,91,0,143,92,7,87,25,10,75,8,4,82,3,3,81,0,4,93,3,6,101,5,7,102,11,4,100,11,4,101,12,4,106,13,7,108,15,8,99,13,5,82,9,5,73,8,4,92,10,3,129,23,15,146,31,23,141,28,16,139,26,18,146,31,23,151,36,26,151,36,26,150,34,24,146,29,20,142,26,15,139,25,15,138,25,17,139,26,17,137,24,15,134,23,14,131,20,10,123,16,6,113,15,4,108,14,4,108,14,4,105,12,4,102,11,4,98,13,4,79,11,4,67,7,4,53,6,3,56,6,4,70,8,4,80,8,4,85,8,5,65,2,5,52,0,4,59,0,3,77,2,3,93,11,7,124,40,14,188,140,8,191,143,2,179,130,2,192,145,5,203,147,5,173,122,1,173,122,3,167,121,6,167,122,5,167,121,6,162,113,6,160,111,6,170,120,5,184,135,6,194,146,8,198,148,8,194,145,6,181,134,7,174,116,5,164,101,4,157,96,5,148,86,4,143,82,5,134,73,5,129,68,3,135,76,5,144,82,5,148,86,4,151,88,5,149,89,4,146,92,2,146,91,1,145,90,2,142,86,5,143,88,5,144,88,5,144,89,5,150,95,5,158,102,4,169,112,6,176,118,7,179,122,5,181,124,4,179,122,6,171,111,6,159,101,6,141,86,5,131,77,5,145,90,4,175,116,6,206,148,8,214,159,7,212,155,6,215,157,5,219,161,4,223,165,6,224,165,5,224,164,5,217,161,4,211,156,3,208,152,4,207,150,5,205,148,4,201,145,5,198,140,5,193,136,5,194,136,7,196,136,7,202,144,7,215,156,7,211,152,8,172,115,6,155,98,6,137,81,5,129,73,3,139,82,4,146,91,5,152,96,5,156,99,6,147,91,5,130,76,5,131,78,5,143,90,5,156,102,7,162,110,3,161,109,2,161,105,2];
+const flagPts = [];
+for (let py = 0; py < FLAG_H; py++) for (let px = 0; px < FLAG_W; px++) {
+  const idx = (py * FLAG_W + px) * 3, r = FLAG_BYTES[idx] / 255, g = FLAG_BYTES[idx + 1] / 255, b = FLAG_BYTES[idx + 2] / 255;
+  const boost = Math.max(r, g, b) > 0.65 ? 1.85 : 1.48;
+  flagPts.push(px / (FLAG_W - 1), 1.0 - py / (FLAG_H - 1), r * boost, g * boost, b * boost, 1.0);
+}
+const jetskiPts = [];
+const jDot = (x, y, z, sz, r, g, b, k = 0) => jetskiPts.push(x, y, z, sz, r, g, b, k);
+for (let i = 0; i < 620; i++) {
+  const t = rnd(), halfW = 0.048 * Math.pow(Math.sin(Math.pow(1 - t, 0.72) * Math.PI * 0.92), 0.7);
+  const lx = (t - 0.5) * 0.34, side = (rnd() * 2 - 1) * halfW, tilt = t * 0.022;
+  if (rnd() < 0.55) {
+    const isCyan = Math.abs(side) > halfW * 0.75 && t > 0.18 && t < 0.72, isTrim = Math.abs(side) > halfW * 0.65 || (t > 0.55 && t < 0.75);
+    jDot(lx, 0.036 + tilt + (t > 0.5 ? 0.014 * Math.sin((t - 0.5) * Math.PI * 2) : 0), side, 2.15, isCyan ? 0.32 : isTrim ? 1.85 : 1.65, isCyan ? 1.65 : isTrim ? 1.92 : 1.72, isCyan ? 1.95 : isTrim ? 2.05 : 1.85, 0);
+  } else jDot(lx, 0.012 + tilt + 0.018 * rnd(), Math.sign(side || 1) * halfW, 1.9, 0.55, 0.65, 0.85, 0);
+}
+for (let i = 0; i < 18; i++) jDot(0.165, 0.052, (rnd() - 0.5) * 0.025, 2.8, 2.4, 2.35, 2.1, 0);
+for (let i = 0; i < 190; i++) {
+  const part = rnd();
+  if (part < 0.58) { const h = rnd(); jDot(-0.025 + h * 0.032, 0.072 + h * 0.088, (rnd() - 0.5) * 0.032, 2.1, 1.95, 1.55, 0.28, 0); }
+  else if (part < 0.80) { const a = rnd() * TAU, b = rnd() * Math.PI; jDot(0.015 + Math.cos(a) * Math.sin(b) * 0.016, 0.178 + Math.cos(b) * 0.017, Math.sin(a) * Math.sin(b) * 0.015, 2.05, 1.65, 1.25, 0.92, 0); }
+  else { const t = rnd(); jDot(mix(0.005, 0.068, t), mix(0.132, 0.098, t), (rnd() < 0.5 ? -1 : 1) * 0.020, 1.9, 1.55, 1.18, 0.86, 0); }
+}
+for (let i = 0; i < 88; i++) { const t = i / 87; jDot(-0.145 - t * 0.042, 0.036 + t * 0.44, 0.0, 2.0, 1.95, 1.65, 0.78, 1); }
+jDot(-0.187, 0.486, 0.0, 3.0, 2.4, 2.0, 0.95, 1);
+for (let i = 0; i < 1200; i++) {
+  const t = Math.pow(rnd(), 0.78), lx = -0.12 - t * 1.15, spread = 0.032 + t * 0.24, side = (rnd() < 0.5 ? -1 : 1) * (0.25 + 0.75 * rnd()) * spread;
+  const sprayH = (1 - t) * (0.085 * Math.pow(rnd(), 1.4)) + 0.004, fade = 1 - t * 0.78;
+  jDot(lx, sprayH, side, (1.6 + 1.4 * rnd()) * (0.65 + 0.55 * fade), 1.55 * fade, 1.78 * fade, 2.05 * fade, 2);
+}
+
+// Symmetrical Colombo fireworks finale.
+
+// ============================================================
+//  6. Fireworks - "happynewyear" text rays
+// ============================================================
+const RAYS = 108, spark = [], letter = [];
+for (let i = 0; i < RAYS; i++) {
+  const y = 1 - 2 * (i + 0.5) / RAYS, a = i * GOLDEN, r = Math.sqrt(1 - y * y);
+  const d = [Math.cos(a) * r, y, Math.sin(a) * r], id = (i + 0.5) / RAYS;
+  for (let k = 0; k < 76; k++) spark.push(...d, Math.pow(rnd(), 0.62), 1, id, rnd(), rnd());
+  for (let j = 0; j < 12; j++) letter.push(...d, (j + 0.5) / 12, j, id, 11 - j, 0);
+}
+for (let k = 0; k < 1200; k++) spark.push(0, 1, 0, rnd(), 0, 0, rnd(), rnd());
+
+// ============================================================
+//  7. Calligraphy and serif "Happy New Year 2027"
+// ============================================================
+function sampleTextPoints(lines, targetCount, seed, opts = {}) {
+  const {preferredFonts, jitter = 1.1, lineStretch = 1.45, flourish = false} = opts;
+  const sr = (s => () => (s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9e3779b9 | 0, ((s ^ s >>> 13) >>> 0) / 4294967296))(seed);
+  const c = document.createElement('canvas'); c.width = 1800; c.height = 760;
+  const ctx = c.getContext('2d', {willReadFrequently: true});
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const fonts = preferredFonts || ['"Gabriola"', '"Apple Chancery"', '"Snell Roundhand"', '"Segoe Script"', '"Brush Script MT"', 'cursive'];
+  let chosen = fonts[fonts.length - 1];
+  ctx.font = 'bold 120px monospace';
+  const baseW = ctx.measureText('Happy New Year').width;
+  for (const f of fonts) {
+    ctx.font = `italic 120px ${f}, monospace`;
+    if (Math.abs(ctx.measureText('Happy New Year').width - baseW) > 1.5) { chosen = f; break; }
+  }
+  for (const item of lines) {
+    ctx.font = `${item.weight || 'italic'} ${item.size}px ${item.family || chosen}, serif`;
+    if (item.track) {
+      const chars = [...item.text], widths = chars.map(ch => ctx.measureText(ch).width);
+      const total = widths.reduce((a, b) => a + b, 0) + item.track * (chars.length - 1);
+      let x = c.width / 2 - total / 2;
+      for (let i = 0; i < chars.length; i++) { ctx.fillText(chars[i], x + widths[i] / 2, c.height / 2 + item.dy); x += widths[i] + item.track; }
+    } else ctx.fillText(item.text, c.width / 2, c.height / 2 + item.dy);
+  }
+  if (flourish) {
+    // Thin divider bar and center diamond between "Happy New Year" and "2027"
+    ctx.fillRect(c.width / 2 - 260, c.height / 2 + 12, 220, 4);
+    ctx.fillRect(c.width / 2 + 40,  c.height / 2 + 12, 220, 4);
+    ctx.save(); ctx.translate(c.width / 2, c.height / 2 + 14); ctx.rotate(Math.PI / 4); ctx.fillRect(-10, -10, 20, 20); ctx.restore();
+  }
+  const img = ctx.getImageData(0, 0, c.width, c.height).data, lit = [];
+  let minX = c.width, maxX = 0, minY = c.height, maxY = 0;
+  for (let y = 0; y < c.height; y += 2) for (let x = 0; x < c.width; x += 2) if (img[(y * c.width + x) * 4] > 110) {
+    lit.push(x, y); if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y;
+  }
+  const out = [], bw = Math.max(1, maxX - minX), bh = Math.max(1, maxY - minY);
+  const mx = (minX + maxX) * 0.5, my = (minY + maxY) * 0.5, sc = 1 / Math.max(bw, bh * lineStretch), nLit = lit.length / 2;
+  for (let i = 0; i < targetCount; i++) {
+    const k = Math.floor(sr() * nLit) * 2;
+    out.push((lit[k] + (sr() - 0.5) * jitter - mx) * sc, (my - (lit[k + 1] + (sr() - 0.5) * jitter)) * sc);
+  }
+  return out;
+}
+
+// Font pairing: italic "Happy New Year", divider bar, and tracked serif "2027"
+const HAPPY_POINTS = sampleTextPoints([
+  {text: 'Happy New Year', size: 220, dy: -118, weight: 'italic', family: '"Gabriola", "Apple Chancery", "Palatino Linotype", "Georgia"'},
+  {text: '2027',           size: 168, dy:  132, weight: 'normal', family: '"Georgia", "Palatino Linotype", "Times New Roman"', track: 54},
+], 48000, 202705, {jitter: 0.72, lineStretch: 1.85, flourish: true});
+
+const SL_POINTS = sampleTextPoints([
+  {text: 'SRI LANKA', size: 120, dy: -22, weight: 'normal', family: '"Georgia", "Palatino Linotype", "Times New Roman"', track: 22},
+  {text: 'Colombo  -  Nelum Kuluna', size: 46, dy: 72, weight: 'italic', family: '"Georgia", "Palatino Linotype"', track: 6},
+], 16000, 202794, {jitter: 0.95, lineStretch: 1.0});
+
+// Dot-light signature in the lower-right Beira Lake water
+const CREDIT_POINTS = sampleTextPoints([
+  {text: 'Built by Kasun Chamod', size: 132, dy: 0, weight: 'italic', family: '"Georgia", "Palatino Linotype", "Times New Roman"', track: 11},
+], 7200, 202788, {jitter: 0.95, lineStretch: 1.0});
+
+// ============================================================
+//  8. SHADERS
+// ============================================================
+const COMMON = `#version 300 es
+precision highp float;
+uniform float T, asp, px; uniform mat3 R; uniform vec3 eye;
+out vec4 col; const float F = 2.7475;
+float ease(float a, float b, float x){ x = clamp((x - a) / (b - a), 0., 1.); return x * x * (3. - 2. * x); }
+float h1(float x){ return fract(sin(x * 91.345) * 47453.545); }
+float put(vec3 p, float size){ vec3 v = R * (p - eye); float z = -v.z; gl_Position = vec4(v.x * F / asp, v.y * F, 0., z);
+  if (z < 0.08) { gl_Position = vec4(9.); return 0.; }
+  float b = size * 5. / z; gl_PointSize = clamp(max(b, 1.15) * px, 0.9, 12.0 * px); return min(b * b / 1.32, 1.); }
+`;
+
+const LOTUS = COMMON + `
+layout(location=0) in vec4 A; layout(location=1) in vec4 B;
+void main(){
+  float h = B.z, part = B.w;
+  float up = (T + 0.35) / 1.65 * 1.18, k = ease(h + 0.05 * B.x - 0.08, h + 0.05 * B.x + 0.14, up);
+  float a = B.y * 6.283185 + T * 1.8 + 5. * k;
+  vec3 p = A.xyz + vec3(cos(a) * (0.08 + 0.22 * B.z), 0.18 * B.x - 0.14, sin(a) * (0.08 + 0.22 * B.z)) * pow(1. - k, 2.);
+  vec2 rad = normalize(A.xz + vec2(1e-5));
+  float shade = 0.68 + 0.36 * clamp(dot(rad, normalize(vec2(-0.36, 0.93))), -0.4, 1.0);
+  float show = ease(2.0, 3.0, T), tw = pow(0.5 + 0.5 * sin(T * (5. + 8. * B.x) + B.y * 95.), 28.) * step(0.96, B.y) * show;
+  float dimFactor = mix(0.46, 1.0, smoothstep(0.65, 2.35, length(eye - A.xyz)));
+  if (part > 4.5 && part < 5.5 && dot(rad, normalize(eye.xz + vec2(1e-5))) < 0.22) { gl_Position = vec4(9.); col = vec4(0.); return; }
+  vec3 c;
+  if (part < 0.5) c = mix(vec3(1.12, 0.78, 0.30), vec3(1.48, 1.24, 0.78), clamp(A.w * 0.65, 0., 1.)) * (0.34 + 0.48 * min(A.w, 1.5));
+  else if (part < 1.5) { float tS = clamp((A.y - 0.135) / 0.92, 0., 1.); c = mix(vec3(0.52, 0.95, 0.22), vec3(0.015, 0.86, 0.26), smoothstep(0.0, 0.12, tS)); c = mix(c, vec3(0.015, 0.68, 0.48), smoothstep(0.48, 1.0, tS)) * shade * (0.28 + 0.36 * A.w); }
+  else if (part < 2.5) { float tC = clamp((A.y - 1.08) / 0.50, 0., 1.); c = mix(vec3(0.08, 0.30, 0.40), vec3(0.28, 0.12, 0.50), tC) * shade * (0.38 + 0.44 * A.w); }
+  else if (part < 3.5) { float isRib = smoothstep(0.45, 0.95, A.w); c = mix(vec3(0.30, 0.015, 0.30), mix(vec3(1.45, 0.05, 0.58), vec3(2.15, 0.32, 0.96), clamp((A.w - 0.95) * 0.95, 0., 1.)), isRib) * (0.64 + 0.38 * shade); }
+  else if (part < 4.5) { float tS = clamp((A.y - 1.58) / 0.50, 0., 1.); c = mix(vec3(1.75, 0.96, 0.28), vec3(2.18, 1.82, 1.08), smoothstep(0.25, 1.0, tS)) * (0.42 + 0.46 * min(A.w, 1.6)); }
+  else if (part < 5.5) c = vec3(2.35, 2.02, 1.18) * (0.90 + 0.10 * sin(T * 2.4 - A.y * 5.0)) * (0.78 + 0.35 * A.w);
+  else if (part < 6.5) c = vec3(1.55, 1.95, 1.85) * (0.56 + 0.44 * A.w);
+  else { float wp = 0.85 + 0.22 * sin(T * 3.8 + atan(A.z, A.x) * 6.0); c = vec3(2.15, 2.22, 2.38) * wp * (0.60 + 0.48 * min(A.w, 1.8)); }
+  c = c * dimFactor * (1. + 0.10 * show) + vec3(4.2, 4.0, 3.8) * tw;
+  float basePt = part > 6.5 ? 2.25 : part > 4.5 && part < 5.5 ? 2.15 : part > 2.5 && part < 3.5 ? (A.w > 0.7 ? 1.80 : 1.40) : part > 0.5 && part < 1.5 ? 1.68 : part > 3.5 && part < 4.5 ? 1.82 : 1.72;
+  float s = put(p, basePt + 1.15 * tw + 0.22 * min(A.w, 1.2));
+  float alpha = part > 6.5 ? 0.78 : part > 4.5 && part < 5.5 ? 0.92 : part > 2.5 && part < 3.5 ? 0.52 : part > 0.5 && part < 1.5 ? 0.34 : 0.40;
+  col = vec4(c * s * mix(0.0, alpha, k * k), 0.);
+}`;
+
+const CITY = COMMON + `
+layout(location=0) in vec4 A; layout(location=1) in vec4 B;
+void main(){
+  float on = ease(0., 0.50, T - 0.08 - 0.05 * abs(A.x));
+  vec3 c = B.rgb; vec3 p = A.xyz; float k = B.w;
+  if (k > 1.5 && k < 2.5) p.x += 0.0025 * sin(T * 1.4 + A.x * 15.);
+  float blink = k > 3.5 ? 0.25 + 0.95 * pow(0.5 + 0.5 * sin(T * 3.1 + A.x * 4.3), 8.0) : 0.90 + 0.10 * sin(T * 2.6 + A.x * 37. + A.y * 51.);
+  float s = put(p, A.w);
+  col = vec4(c * s * on * blink * (k > 2.5 && k < 3.5 ? 1.55 : 1.38), 0.);
+}`;
+
+const TRAFFIC = COMMON + `
+layout(location=0) in vec4 A; // local x, y, z, size
+layout(location=1) in vec4 C; // r, g, b, 1
+layout(location=2) in vec4 M; // laneZ, dir, speed, phase
+uniform float trafficVis;
+void main(){
+  if (trafficVis < 0.01) { gl_Position = vec4(9.); col = vec4(0.); return; }
+  float span = 10.8;
+  float travel = fract(M.w + T * M.z / span);
+  float wx = M.y > 0.0 ? (-5.4 + travel * span) : (5.4 - travel * span);
+  vec3 p = vec3(wx + A.x, A.y, M.x + A.z);
+  float s = put(p, A.w * 1.12);
+  col = vec4(C.rgb * s * 1.42 * trafficVis, 0.);
+}`;
+
+const JETSKI = COMMON + `
+layout(location=0) in vec4 A; layout(location=1) in vec4 B;
+uniform vec3 shipPos; uniform float shipVis, shipScale, flipY;
+void main(){
+  vec3 p = A.xyz * shipScale;
+  if (B.w > 1.5) p.y += sin(T * 14. + p.x * 35. + p.z * 50.) * 0.004 * clamp(-p.x, 0., 1.);
+  if (flipY < 0.0) { p.y = -p.y * 0.65; p.x += sin(T * 5.0 + p.y * 42.0) * 0.012; }
+  p += shipPos; float s = put(p, A.w);
+  col = vec4(B.rgb * s * shipVis * (flipY < 0.0 ? 0.30 : 1.15), 0.);
+}`;
+
+const FLAG = COMMON + `
+layout(location=0) in vec2 UV; layout(location=1) in vec4 C;
+uniform vec3 shipPos; uniform float shipVis, shipScale, flipY;
+void main(){
+  float u = UV.x, v = UV.y, fw = 0.44 * shipScale, fh = 0.22 * shipScale;
+  float wave1 = sin(u * 9.5 - T * 9.0 + v * 1.8) * 0.036 * shipScale * pow(u, 0.85);
+  float wave2 = sin(u * 18.0 - T * 14.5 - v * 2.4) * 0.013 * shipScale * u;
+  float flutterY = cos(u * 7.5 - T * 7.2) * 0.014 * shipScale * u;
+  vec3 p = vec3((-0.185 * shipScale) - u * fw, (0.255 * shipScale) + v * fh + flutterY, wave1 + wave2);
+  if (flipY < 0.0) { p.y = -p.y * 0.62; p.x += sin(T * 5.2 + v * 16.0) * 0.016; }
+  p += shipPos; float shade = 0.84 + 0.26 * cos(u * 9.5 - T * 9.0 + v * 1.8);
+  float s = put(p, flipY < 0.0 ? 2.1 : 2.3);
+  col = vec4(C.rgb * shade * s * shipVis * (flipY < 0.0 ? 0.26 : 0.90), 0.);
+}`;
+
+const SKY = `
+layout(location=2) in vec4 P; layout(location=3) in vec4 Q;
+vec3 tint(float h, float t){ vec3 a, b;
+  if (h < .5) { a = vec3(1.8, 1.10, .38); b = vec3(1.5, .48, .07); }
+  else if (h < 1.5) { a = vec3(1.9, .45, .90); b = vec3(1.35, .07, .40); }
+  else if (h < 2.5) { a = vec3(.55, .95, 1.9); b = vec3(.08, .22, 1.6); }
+  else if (h < 3.5) { a = vec3(1.2, .70, 1.9); b = vec3(.52, .12, 1.5); }
+  else if (h < 4.5) { a = vec3(1.7, 1.65, 1.6); b = vec3(1.1, 1.1, 1.25); }
+  else if (h < 5.5) { a = vec3(1.9, .42, .32); b = vec3(1.5, .04, .06); }
+  else { a = vec3(.28, 1.85, .88); b = vec3(.04, 1.35, .45); }
+  return mix(a, b, t); }
+vec3 fall(vec3 d, float s, float id, float a){
+  if (Q.z > 1.5) { float t = id * 6.2831853, x = 16. * pow(sin(t), 3.), y = 13. * cos(t) - 5. * cos(2. * t) - 2. * cos(3. * t) - cos(4. * t); d = vec3(x, y + 1.5, 2.6 * sin(id * 170.)) / 16.; }
+  float long_ = Q.z > .5 && Q.z < 1.5 ? 1. : 0., r = Q.x * (1. - exp(-a * mix(3.1, 2.1, long_))) * mix(Q.z > 1.5 ? .46 : .16, 1., s) * (Q.z > 1.5 ? 1. : .70 + .38 * h1(id * 57. + Q.w));
+  vec3 p = P.xyz + d * r; float g = mix(.050, .135, long_); p.y -= g * a * a * pow(s, 1.4) * .8 + g * .22 * a * a; p.x += .012 * a * a * s; return p; }
+float life(float a, float s){ float long_ = Q.z > .5 ? 1. : 0.; return ease(0., .05, a) * exp(-max(a - mix(.95, 1.5, long_), 0.) / mix(.55, .85, long_)) * smoothstep(-.12, .10, s - ease(.7, mix(2.3, 3.6, long_), a) * .92); }
+`;
+
+const SPARK = COMMON + `layout(location=0) in vec4 A; layout(location=1) in vec4 B;` + SKY + `
+void main(){ float a = T - P.w; vec3 c, p; float s = A.w, size = 1.4, b;
+  if (B.x < .5) { float up = clamp((a + 1.05) / 1.05, 0., 1.), k = 1. - pow(1. - up, 1.9), t = max(k - .20 * s * s * (1.2 - up), 0.);
+    p = vec3(P.x * mix(.72, 1., t) + .010 * sin(t * 18. + Q.w * 40.) + (B.z - .5) * .012 * s, P.y * t, P.z); p.y -= .05 * s * B.w * up; c = vec3(1.7, .95, .38); b = step(-1.05, a) * step(a, .06) * pow(1. - s, 1.6) * (.4 + .6 * B.w) * ease(0., .1, up); }
+  else { p = fall(A.xyz, s, B.y, max(a, 0.)); p += (vec3(B.z, B.w, h1(B.z * 7.)) - .5) * .030 * (.3 + a * .6); c = tint(Q.y, ease(.0, .75, a) * (1. - .4 * s)); c += vec3(1.2) * exp(-a * 5.);
+    b = step(0., a) * life(a, s) * (.28 + .50 * pow(s, 1.5)) * (.45 + .55 * sin(T * (16. + 14. * B.z) + B.w * 80.)); size = 1.4 + 1.8 * step(.955, s) * step(.5, B.w); b *= 1. + 1.1 * step(.955, s); }
+  float z = put(p, size); col = vec4(c * z * b * 0.96, 0.); if (b < .002) gl_Position = vec4(9.); }`;
+
+const LETTER = COMMON + `layout(location=0) in vec4 A; layout(location=1) in vec4 B; flat out vec3 ink;` + SKY + `
+void main(){ float a = max(T - P.w, 0.), side = dot(A.xyz, vec3(R[0][0], R[1][0], R[2][0])) < 0. && Q.z < 1.5 ? -1. : 1.;
+  vec3 p = fall(A.xyz, A.w, B.y, a), q = fall(A.xyz, A.w + .02, B.y, a), u = R * (p - eye), v = R * (q - eye);
+  vec2 d = v.xy / -v.z - u.xy / -u.z; ink = vec3(normalize(d + 1e-7) * side, side > 0. ? B.x : B.z);
+  float step_ = length(p - fall(A.xyz, A.w + .0833, B.y, a)), s = min(step_ * 1.52, .092), z = -u.z; put(p, 1.); gl_PointSize = clamp(s * F * 650. / z * px * 1.52, 2.0, 26.0 * px);
+  float flat_ = smoothstep(.18, .58, length(d) / .02 * .0833 * z / max(step_, 1e-4));
+  vec3 c = tint(Q.y, ease(.1, 1.1, a) * .72) + .34 + vec3(1.3) * exp(-a * 5.);
+  col = vec4(c * life(a, A.w) * step(P.w, T) * flat_ * (.68 + .32 * sin(T * 9. + B.y * 300. + B.x)) * ease(.03, .20, a) * 1.04, 0.); }`;
+
+const WORDS = COMMON + `
+layout(location=0) in vec2 A;
+uniform float born, scale, dripAmt, mode;
+uniform vec3 anchor, tintA, tintB;
+void main(){
+  float i = float(gl_VertexID), r1 = h1(i * .137), r2 = h1(i * .731 + 3.), r3 = h1(i * .377 + 9.), a = T - born;
+  vec3 to = vec3(A.x * scale + anchor.x, A.y * scale + anchor.y, anchor.z);
+  vec3 p, c; float fade = 1.0;
+  if (mode < 0.5) {
+    float k = 1. - exp(-max(a - .09 * r1, 0.) * 3.0), th = r2 * 6.283185;
+    p = mix(vec3(anchor.x, anchor.y - 0.14, anchor.z) + vec3(cos(th), sin(th) * .76, r3 - .5) * (.22 + .84 * sqrt(r1)) * k, to, ease(.32, 1.42, a - .24 * r3));
+    float drip = step(.90, r1) * dripAmt, t = fract(a * (.24 + .20 * r2) + r3);
+    p.y -= drip * ease(1.5, 2.3, a) * t * t * .28;
+    fade = mix(1., 1. - t, drip * ease(1.5, 2.3, a));
+    // Gold text with pink lotus shimmer wave and white sparks
+    float wave = 0.5 + 0.5 * sin(A.x * 5.2 - T * 2.4 + A.y * 2.6);
+    vec3 gold = mix(vec3(2.85, 2.35, 1.48), vec3(2.45, 1.42, 0.48), r2);
+    vec3 lotusPink = vec3(2.45, 0.62, 1.38);
+    vec3 pearl = vec3(3.0, 2.9, 2.75);
+    c = mix(gold, lotusPink, smoothstep(0.62, 1.0, wave) * step(0.64, r3) * 0.68);
+    float tw = pow(0.5 + 0.5 * sin(T * (8. + 12. * r1) + r2 * 95.), 18.) * step(0.92, r3);
+    c = mix(c, pearl, tw * 0.85) + vec3(2.2) * tw + vec3(1.4) * exp(-max(a, 0.) * 3.0);
+  } else {
+    p = to + vec3(0., (1. - ease(0., 1.1, a - 0.2 * r1)) * -0.10, 0.);
+    fade = ease(0., 1.0, a - 0.15 * r1);
+    c = mix(tintA, tintB, r2) + vec3(0.4) * exp(-max(a, 0.) * 3.);
+  }
+  float s = put(p, mode < 0.5 ? (1.72 + 1.85 * step(0.96, r3)) : (1.55 + 1.45 * step(0.97, r3)));
+  col = vec4(c * s * fade * step(0., a) * (.72 + .28 * sin(T * (6. + 8. * r1) + r2 * 80.)) * (mode < 0.5 ? 0.90 : 0.92), 0.);
+}`;
+
+const STARS = COMMON + `
+layout(location=0) in vec4 A; void main(){ vec3 p = vec3((A.x - .5) * 42., .3 + 22. * A.y, -26.); put(p, 1.); gl_PointSize = (1.1 + 1.6 * pow(A.z, 9.)) * px;
+  col = vec4(vec3(.6, .75, 1.1) * (.05 + .6 * pow(A.z, 7.)) * (.7 + .3 * sin(T * (1. + 2. * A.w) + A.x * 90.)), 0.); }`;
+const DOT = `#version 300 es
+precision highp float; in vec4 col; out vec4 o; void main(){ float r = length(gl_PointCoord - .5) * 2.; o = vec4(col.rgb * (1. - smoothstep(.25, 1., r)), 1.); }`;
+const GLYPH = `#version 300 es
+precision highp float; in vec4 col; flat in vec3 ink; uniform sampler2D font; out vec4 o;
+void main(){ vec2 g = gl_PointCoord - .5; g.y = -g.y; vec2 r = vec2(dot(g, ink.xy), dot(g, vec2(-ink.y, ink.x))) * 1.45;
+  if (max(abs(r.x), abs(r.y)) > .5) discard; o = vec4(col.rgb * texture(font, vec2((r.x + .5 + floor(ink.z + .5)) / 12., .5 - r.y)).r, 1.); }`;
+const FULL = `#version 300 es
+out vec2 q; void main(){ q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.; gl_Position = vec4(q * 2. - 1., 0., 1.); }`;
+const BLUR = `#version 300 es
+precision highp float; in vec2 q; out vec4 o; uniform sampler2D tx; uniform vec2 dir; uniform float cut;
+void main(){ vec4 s = vec4(0.); float w = 0.; for (int i = -9; i <= 9; i++) { float g = exp(-float(i * i) / 26.); vec4 c = texture(tx, q + dir * float(i)); if (cut > 0.) c = min(max(c - cut, 0.), 6.); s += c * g; w += g; } o = s / w; }`;
+
+const SHOW = `#version 300 es
+precision highp float; in vec2 q; out vec4 o; uniform sampler2D tx, b1, b2; uniform float T, asp, shore, showWater, showBeams;
+uniform vec2 tip, bud, stemMid, baseCtr; uniform int n; uniform vec4 G[56]; uniform vec3 K[56];
+float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + 1.), f.x), f.y); }
+float cloud(vec2 p){ return noise(p) * .5 + noise(p * 2.1 + 7.) * .27 + noise(p * 4.3 + 3.) * .15 + noise(p * 8.7) * .08; }
+float skyBeam(vec2 q, vec2 origin, float angle, float spread, float power){
+  vec2 d = (q - origin) * vec2(asp, 1.), dir = vec2(sin(angle), cos(angle));
+  float al = dot(d, dir); if (al <= 0.) return 0.;
+  float ac = abs(d.x * dir.y - d.y * dir.x), w = 0.005 + al * spread;
+  return power * exp(-pow(ac / w, 2.)) * exp(-al * 2.15) * smoothstep(0., 0.025, al);
+}
+vec3 air(vec2 q){ float up = max(q.y - shore, 0.);
+  vec3 c = vec3(.0014, .0040, .018) + vec3(.018, .015, .040) * exp(-up * 6.) + vec3(.070, .034, .012) * exp(-up * 17.) * smoothstep(1., 3.4, T);
+  float m = cloud(q * vec2(asp, 1.) * 4.2 + vec2(T * .03, -T * .02));
+  for (int i = 0; i < n; i++) {
+    vec2 d = (q - G[i].xy) * vec2(asp, 1.); float r = dot(d, d) / (G[i].z * G[i].z);
+    c += K[i] * G[i].w * (exp(-r * 1.4) * (.25 + 1.5 * m * m) * .10 + exp(-r * 14.) * .08 + exp(-r * .16) * .014);
+  }
+  vec2 d = (q - tip) * vec2(asp, 1.); float on = smoothstep(2.0, 3.0, T);
+  for (int k = 0; k < 2; k++) {
+    float a = T * .62 + float(k) * 3.14159; vec2 v = vec2(cos(a), .06 + .05 * sin(a));
+    float l = length(v), al = dot(d, v / l), ac = abs(d.x * v.y - d.y * v.x) / l, w = .004 + al * .055 / max(l, .15);
+    if (al > 0.) c += vec3(.85, .80, .72) * on * .13 * exp(-pow(ac / w, 2.)) * exp(-al * 2.4) * smoothstep(0., .02, al) * (.4 + .6 * l);
+  }
+  if (showBeams > 0.01) {
+    c += vec3(0.92, 0.96, 1.05) * skyBeam(q, baseCtr + vec2(-0.025, 0.01), -0.44 + 0.14 * sin(T * 0.65), 0.052, 0.125) * showBeams;
+    c += vec3(0.92, 0.96, 1.05) * skyBeam(q, baseCtr + vec2( 0.025, 0.01),  0.44 - 0.14 * sin(T * 0.62 + 0.8), 0.052, 0.125) * showBeams;
+    c += vec3(0.88, 0.96, 1.00) * skyBeam(q, vec2(0.18, shore + 0.02), -0.32 + 0.16 * sin(T * 0.52 + 1.2), 0.048, 0.088) * showBeams;
+    c += vec3(0.75, 0.92, 1.08) * skyBeam(q, vec2(0.32, shore + 0.02),  0.22 + 0.18 * sin(T * 0.58 + 2.5), 0.046, 0.082) * showBeams;
+    c += vec3(0.96, 0.80, 0.95) * skyBeam(q, vec2(0.68, shore + 0.02), -0.24 - 0.16 * sin(T * 0.55 + 0.5), 0.046, 0.082) * showBeams;
+    c += vec3(0.78, 0.94, 1.08) * skyBeam(q, vec2(0.84, shore + 0.02),  0.34 - 0.15 * sin(T * 0.49 + 1.8), 0.048, 0.086) * showBeams;
+  }
+  float tLit = smoothstep(0.4, 2.0, T);
+  vec2 db = (q - bud) * vec2(asp, 1.); c += vec3(0.95, 0.12, 0.52) * exp(-dot(db, db) * 44.) * 0.052 * tLit;
+  vec2 ds = (q - stemMid) * vec2(asp, 1.); c += vec3(0.04, 0.78, 0.34) * exp(-dot(ds * vec2(2.6, 0.8), ds * vec2(2.6, 0.8)) * 28.) * 0.036 * tLit;
+  return c; }
+vec3 lights(vec2 q){ return texture(tx, q).rgb + texture(b1, q).rgb * .34 + texture(b2, q).rgb * .62 + air(q); }
+void main(){ vec3 c;
+  if (q.y >= shore || showWater < 0.01) c = lights(q);
+  else {
+    float d = (shore - q.y) / max(shore, 0.01), per = 1. / (.05 + d); vec2 w = vec2(0.);
+    w.x = sin(per * 9. + T * 1.6 + 3. * noise(vec2(q.x * 9., per * 2. + T * .4))) + .7 * sin(per * 21. - T * 2.3 + 6. * noise(vec2(q.x * 16., per * 3. - T * .5))) + .5 * (noise(vec2(q.x * 60. * (1. - .5 * d), per * 14. + T)) - .5);
+    vec2 p = vec2(q.x + w.x * (.0010 + .0080 * d), shore + (shore - q.y) * (1.22 + 2.05 * d) + w.x * (.002 + .015 * d));
+    vec3 s = vec3(0.); for (int i = -2; i <= 2; i++) s += lights(p + vec2(0., float(i) * (.0015 + .010 * d))) / 5.;
+    c = mix(lights(q), s * vec3(.52, .56, .66) * (1. - .28 * d) * (.82 + .35 * w.x * .5) + vec3(.0008, .0018, .006), showWater);
+  }
+  float m = max(c.r, max(c.g, c.b)); c *= 1. / (1. + .36 * m); c += max(m - 1.8, 0.) * .05; c = pow(max(c, 0.), vec3(1. / 2.1)); c = mix(c * c * 1.10, c, .55);
+  c *= 1. - .46 * dot(q - .5, q - .5); o = vec4(c + (h(gl_FragCoord.xy + fract(T) * 61.) - .5) * .012, 1.); }`;
+
+// Dot-light signature shader ("Built by Kasun Chamod" in Beira Lake water)
+const CREDIT_DOT_VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec2 A;
+uniform float T, fade, px, isEcho;
+uniform vec2 center, scale;
+out vec4 col;
+float ch(float x){ return fract(sin(x * 91.345) * 47453.545); }
+void main(){
+  float i = float(gl_VertexID);
+  float r1 = ch(i * 0.173), r2 = ch(i * 0.619 + 4.1), r3 = ch(i * 0.431 + 9.7);
+  // Water-plane perspective foreshortening and gentle float drift
+  float persp = mix(1.10, 0.78, clamp(A.y * 8.0 + 0.5, 0.0, 1.0));
+  float x = A.x * persp + A.y * 0.36;
+  float y = A.y + A.x * (-0.018 + 0.008 * sin(T * 0.52));
+  // Lake wave offset so the dots ripple with the water
+  float swell = sin(A.x * 16.0 - T * 1.45 + A.y * 8.0) * 0.011 + sin(A.x * 32.0 + T * 2.1) * 0.004;
+  float ripX = sin(A.y * 55.0 + T * 1.9 + A.x * 14.0 + r1 * 1.4) * mix(0.0065, 0.020, isEcho);
+  float driftX = sin(T * 0.58) * 0.006;
+  float driftY = sin(T * 0.85 + 1.0) * 0.004;
+  // Echo layer gently trails underneath each letter like a submerged golden water shimmer
+  float echoDrop = isEcho * (-0.016 - 0.022 * r2);
+  vec2 pos = center + vec2(driftX, driftY + echoDrop) + vec2(x + ripX, y + swell) * scale;
+  gl_Position = vec4(pos * 2.0 - 1.0, 0.0, 1.0);
+
+  // Dark water troughs gently modulate sparkle brightness as ripples pass over the letters
+  float crest = 0.5 + 0.5 * sin(A.y * 48.0 + T * 1.85 + A.x * 11.0);
+  float waveMask = mix(0.46, 1.12, crest);
+  float tw = pow(0.5 + 0.5 * sin(T * (5.5 + 9.0 * r1) + r2 * 90.0), 18.0) * step(0.92, r3);
+  float shimmer = 0.72 + 0.28 * sin(T * (3.2 + 5.0 * r1) + r2 * 65.0);
+
+  // Champagne-gold dot colors matching the Lotus Tower spire
+  vec3 spireAmber = vec3(1.42, 0.92, 0.30);
+  vec3 spireChampagne = vec3(1.92, 1.50, 0.72);
+  vec3 pearl = vec3(2.35, 2.05, 1.45);
+  vec3 c = mix(spireAmber, spireChampagne, r2);
+  c = mix(c, pearl, tw * 0.65) + vec3(0.55, 0.42, 0.20) * tw;
+
+  float baseSz = isEcho > 0.5 ? (1.25 + 1.1 * r1) : (1.42 + 1.45 * step(0.95, r3) + 0.65 * r1);
+  gl_PointSize = clamp(baseSz * px, 0.95, 4.6 * px);
+  float alpha = isEcho > 0.5 ? 0.09 : 0.24;
+  col = vec4(c * fade * waveMask * shimmer * alpha, 0.0);
+}`;
+
+function program(v, f) {
+  const p = gl.createProgram();
+  [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(([t, s]) => {
+    const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h);
+    if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h) + s.slice(0, 900));
+    gl.attachShader(p, h);
+  });
+  gl.linkProgram(p);
+  const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n.replace('[0]', '')] = gl.getUniformLocation(p, n); }
+  return {p, u};
+}
+
+const P = {
+  lotus: program(LOTUS, DOT), city: program(CITY, DOT), traffic: program(TRAFFIC, DOT),
+  jetski: program(JETSKI, DOT), flag: program(FLAG, DOT),
+  spark: program(SPARK, DOT), letter: program(LETTER, GLYPH),
+  words: program(WORDS, DOT), stars: program(STARS, DOT), blur: program(FULL, BLUR), show: program(FULL, SHOW),
+  credit: program(CREDIT_DOT_VS, DOT),
+};
+const buffer = d => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); return b; };
+const live = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, live); gl.bufferData(gl.ARRAY_BUFFER, 64 * 64, gl.DYNAMIC_DRAW);
+function shape(data, size, inst) {
+  const a = gl.createVertexArray(); gl.bindVertexArray(a); buffer(data);
+  const k = size > 4 ? 2 : 1;
+  for (let i = 0; i < k; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, size / k, gl.FLOAT, false, size * 4, i * 16); }
+  if (inst) { gl.bindBuffer(gl.ARRAY_BUFFER, live); for (const i of [2, 3]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, (i - 2) * 16); gl.vertexAttribDivisor(i, 1); } }
+  return {a, n: data.length / size};
+}
+function shapeFlag(data) {
+  const a = gl.createVertexArray(); gl.bindVertexArray(a); buffer(data);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 24, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 24, 8);
+  return {a, n: data.length / 6};
+}
+
+function shapeTraffic(pos, col, meta) {
+  const a = gl.createVertexArray(); gl.bindVertexArray(a);
+  buffer(pos); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0);
+  buffer(col); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 16, 0);
+  buffer(meta); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 16, 0);
+  return {a, n: pos.length / 4};
+}
+
+const V = {
+  lotus: shape(lotus, 8), city: shape(city, 8), traffic: shapeTraffic(tPos, tCol, tMeta),
+  jetski: shape(jetskiPts, 8), flag: shapeFlag(flagPts),
+  spark: shape(spark, 8, 1), letter: shape(letter, 8, 1),
+  wordsMain: shape(HAPPY_POINTS, 2), wordsSL: shape(SL_POINTS, 2), creditDots: shape(CREDIT_POINTS, 2),
+  stars: shape(Array.from({length: 5200}, rnd), 4),
+};
+const empty = gl.createVertexArray();
+
+{
+  const c = document.createElement('canvas'); c.width = 1536; c.height = 128;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.font = 'bold 122px "DejaVu Sans Mono",monospace';
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  [...WISH].forEach((l, i) => x.fillText(l, i * 128 + 64, 60));
+  gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  gl.generateMipmap(gl.TEXTURE_2D); gl.activeTexture(gl.TEXTURE0);
+}
+
+// Credit is rendered directly as gold dot-light points.
+
+// 93 fireworks spread across the 34-second loop
+const SHELLS = [
+  [ 0.92, 1.98,  1.25,  0.8, 0.56, 0, 0], [-1.08, 0.96, -0.82,  1.1, 0.62, 1, 0], [ 1.28, 1.02, -0.95,  1.4, 0.66, 6, 0],
+  [-0.55, 1.85,  0.88,  1.8, 0.52, 1, 0], [ 0.85, 0.78,  0.92,  2.1, 0.56, 2, 0], [-1.82, 1.28, -1.65,  2.4, 0.68, 5, 0],
+  [-1.42, 1.12, -0.22,  2.8, 0.60, 0, 0], [ 1.85, 1.15, -2.10,  3.1, 0.74, 5, 0], [ 0.95, 1.62, -0.35,  3.4, 0.58, 4, 0],
+  [-0.85, 0.90,  0.85,  3.7, 0.54, 3, 0], [-2.20, 1.18, -0.95,  4.0, 0.64, 6, 0], [ 0.05, 2.48, -1.25,  4.4, 0.74, 0, 1],
+  [ 1.62, 1.44,  0.35,  4.8, 0.58, 1, 0], [-2.25, 1.32, -2.25,  5.1, 0.76, 1, 0], [ 1.68, 1.48, -0.55,  5.5, 0.60, 0, 0],
+  [ 2.08, 1.22, -1.80,  5.8, 0.70, 6, 1], [-1.55, 0.98,  0.65,  6.2, 0.58, 4, 0], [ 1.48, 1.12,  0.55,  6.6, 0.60, 2, 0],
+  [-2.05, 1.52,  0.25,  7.0, 0.66, 5, 0], [ 2.75, 1.46, -2.55,  7.4, 0.74, 0, 0], [ 0.00, 2.58, -1.55,  7.8, 0.78, 1, 0],
+  [-2.55, 1.18, -1.45,  8.2, 0.68, 2, 0], [ 2.38, 1.28, -0.92,  8.6, 0.72, 3, 0], [-1.82, 1.14, -1.80,  9.0, 0.66, 6, 0],
+  [ 1.12, 0.98, -2.55,  9.4, 0.74, 4, 0], [-1.12, 1.58, -0.60,  9.9, 0.64, 0, 1], [ 1.85, 1.68, -2.20, 10.3, 0.72, 5, 0],
+  [-2.62, 1.42, -2.85, 10.8, 0.76, 1, 0], [ 0.92, 1.32,  0.35, 11.2, 0.58, 6, 0], [ 0.00, 2.58, -0.95, 11.7, 0.74, 1, 0],
+  [-1.35, 1.40, -0.80, 12.1, 0.68, 6, 0], [ 1.45, 1.44, -0.75, 12.5, 0.70, 0, 1], [-2.45, 1.28, -1.85, 12.9, 0.66, 3, 0],
+  [ 2.55, 1.35, -1.95, 13.3, 0.70, 2, 0], [-2.82, 1.54, -2.65, 13.8, 0.78, 2, 0], [ 2.92, 1.62, -2.85, 14.2, 0.80, 5, 0],
+  [-1.85, 1.88, -1.80, 14.6, 0.70, 0, 0], [ 1.92, 1.92, -1.75, 15.0, 0.72, 1, 0], [ 0.05, 2.72, -1.35, 15.4, 0.72, 4, 0],
+  [-3.25, 1.22, -3.20, 15.7, 0.76, 6, 0], [ 3.32, 1.28, -3.30, 15.9, 0.78, 0, 0],
+  [-1.02, 1.42, -0.25, 16.0, 0.72, 1, 0], [ 1.08, 1.46, -0.35, 16.2, 0.74, 0, 0], [-2.85, 1.26, -2.90, 16.6, 0.70, 3, 0],
+  [ 2.75, 1.38, -3.10, 16.9, 0.74, 2, 0], [ 1.36, 1.62, -0.40, 17.3, 0.72, 6, 0], [-3.45, 1.12, -3.40, 17.6, 0.68, 5, 0],
+  [ 3.55, 1.18, -3.45, 17.9, 0.72, 4, 0], [-1.16, 1.26,  0.05, 18.2, 0.60, 2, 0], [ 0.00, 2.62, -0.85, 18.6, 0.76, 0, 0],
+  [ 1.22, 1.34,  0.00, 19.0, 0.64, 3, 0], [-2.40, 1.45, -2.35, 19.3, 0.72, 5, 0], [ 2.48, 1.48, -2.25, 19.6, 0.70, 1, 0],
+  [-1.02, 1.56, -0.30, 20.0, 0.72, 1, 1], [ 2.55, 1.58, -2.50, 20.3, 0.74, 6, 0], [-3.18, 1.36, -3.15, 20.7, 0.72, 0, 0],
+  [ 1.15, 1.88, -0.45, 21.1, 0.76, 0, 0], [ 3.22, 1.42, -3.20, 21.4, 0.70, 2, 0], [ 0.00, 2.68, -1.25, 21.8, 0.72, 1, 0],
+  [-1.24, 1.32, -0.05, 22.2, 0.58, 5, 0], [ 1.52, 1.52, -0.15, 22.6, 0.66, 6, 1], [-2.68, 1.18, -2.85, 23.0, 0.68, 4, 0],
+  [ 2.72, 1.24, -2.75, 23.3, 0.68, 3, 0],
+  // Finale (23.8s+: symmetrical bursts on both left and right sides)
+  [ 1.36, 1.82, -0.30, 24.0, 0.58, 1, 2], [-1.12, 1.36, -0.15, 24.3, 0.68, 0, 0], [-3.38, 1.22, -3.35, 24.7, 0.72, 6, 0],
+  [ 3.42, 1.26, -3.30, 25.0, 0.72, 5, 0], [ 2.82, 1.28, -2.85, 25.3, 0.68, 5, 0], [ 1.22, 1.42, -0.20, 25.6, 0.68, 2, 0],
+  [-2.92, 1.20, -3.10, 25.9, 0.66, 3, 0], [-1.95, 1.62, -1.85, 26.2, 0.66, 1, 0], [ 1.98, 1.66, -1.80, 26.5, 0.68, 0, 1],
+  [-1.04, 1.46, -0.30, 26.8, 0.68, 6, 1], [ 3.35, 1.44, -3.15, 27.1, 0.72, 2, 0], [-3.32, 1.36, -3.05, 27.4, 0.70, 0, 0],
+  [ 1.52, 1.58, -0.20, 27.6, 0.66, 3, 0], [ 2.68, 1.12, -2.65, 28.0, 0.64, 0, 0], [-1.18, 1.28,  0.05, 28.4, 0.60, 5, 0],
+  [-2.42, 1.52, -2.45, 28.7, 0.68, 4, 0], [ 2.48, 1.56, -2.55, 29.0, 0.68, 6, 0], [ 1.10, 1.42, -0.15, 29.4, 0.68, 0, 1],
+  [-2.65, 1.28, -2.75, 29.8, 0.64, 1, 0], [ 3.45, 1.22, -3.25, 30.1, 0.70, 3, 0], [-0.98, 1.44, -0.25, 30.4, 0.66, 1, 0],
+  [-3.15, 1.18, -3.20, 30.8, 0.68, 2, 0], [ 1.42, 1.52, -0.25, 31.2, 0.68, 6, 0], [ 2.62, 1.36, -2.65, 31.6, 0.68, 5, 0],
+  [-1.14, 1.36, -0.10, 32.0, 0.64, 4, 0], [ 1.20, 1.42, -0.15, 32.4, 0.68, 0, 1], [-2.85, 1.44, -2.75, 32.8, 0.70, 1, 0],
+  [ 2.88, 1.48, -2.85, 33.1, 0.70, 6, 0], [-1.42, 1.26, -0.35, 33.4, 0.62, 0, 0], [ 1.38, 1.30, -0.30, 33.6, 0.64, 2, 0],
+];
+const HUES = [[1.5, 0.62, 0.14], [1.5, 0.16, 0.56], [0.16, 0.38, 1.6], [0.70, 0.24, 1.5], [1.0, 1.0, 1.15], [1.5, 0.10, 0.10], [0.14, 1.45, 0.58]];
+
+// Single continuous one-direction spiral pullback (no stops or reversals).
+// Starts overhead, spirals clockwise around the Lotus Tower, then pulls back to Beira Lake.
+function droneCamera(T, zoomOut) {
+  const spiralDur = 16.5;
+  const heroDist = 6.35 * zoomOut;
+  const u = clamp(T / spiralDur, 0, 1);
+
+  // Quintic smoothstep curve for steady acceleration into the wide view
+  const s = u * u * u * (u * (u * 6 - 15) + 10);
+  // Strictly ONE direction (clockwise, monotonically decreasing angle ending cleanly at front +Z = 0!)
+  // Starts at +1.45 * TAU (about 1.45 full smooth laps!) -> eases gracefully to 0 facing the front +Z!
+  const totalTurns = 1.45 * TAU;
+  const theta = totalTurns * Math.pow(1 - u, 1.65);
+
+  // Radius starts tight high above the lotus crown, opens organically past the 4-lane road,
+  // and pulls back continuously & smoothly into the wide Beira Lake hero distance!
+  const radBase = mix(0.95, 2.25, Math.pow(u, 0.72));
+  const radPull = mix(0.0, heroDist - 2.25, Math.pow(clamp((u - 0.35) / 0.65, 0, 1), 1.85));
+  const rad = radBase + radPull;
+
+  // Height drops from overhead (3.15) past the lotus bud and road to lake level (0.34).
+  const yEye = mix(3.15, 0.34, Math.pow(u, 0.68)) + 0.24 * Math.sin(u * Math.PI) * (1 - u);
+
+  let eye, look, bank, showWater;
+  if (T <= spiralDur) {
+    eye = [Math.sin(theta) * rad, yEye, Math.cos(theta) * rad];
+    // Keep the Lotus Tower centered, dipping slightly toward the road while behind it
+    const roadPeek = Math.sin(clamp((u - 0.42) / 0.32, 0, 1) * Math.PI) * 0.28;
+    look = [0, mix(1.28, 1.12, s) - roadPeek, -roadPeek * 0.85];
+    // Banking roll proportional to turning speed (flattens to 0 degrees as it straightens)
+    const dTheta = Math.pow(1 - u, 0.65);
+    bank = -0.22 * dTheta * Math.sin(u * Math.PI * 0.92 + 0.15);
+    showWater = smooth(11.8, 15.8, T);
+  } else {
+    // Slow wide drift continuing after 16.5s
+    const v = (T - spiralDur) / (LOOP - spiralDur);
+    const D = mix(heroDist, heroDist + 0.42 * zoomOut, smooth(0.0, 0.85, v));
+    const gentleYaw = -0.04 * Math.sin(v * Math.PI);
+    eye = [Math.sin(gentleYaw) * D, mix(0.34, 0.38, v), Math.cos(gentleYaw) * D];
+    look = [0, mix(1.12, 1.18, smooth(0.0, 0.75, v)), 0];
+    bank = 0;
+    showWater = 1.0;
+  }
+  return {eye, look, bank, showWater};
+}
+
+let W, H, S, B1, B2;
+function target(w, h) {
+  const t = gl.createTexture(), f = gl.createFramebuffer();
+  gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+  return {t, f, w, h};
+}
+function fit() {
+  W = cv.width = Math.round(innerWidth * devicePixelRatio); H = cv.height = Math.round(innerHeight * devicePixelRatio);
+  S = target(W, H); B1 = [0, 1].map(() => target(W >> 2, H >> 2)); B2 = [0, 1].map(() => target(W >> 4, H >> 4));
+}
+fit(); onresize = fit;
+const into = t => { gl.bindFramebuffer(gl.FRAMEBUFFER, t ? t.f : null); gl.viewport(0, 0, t ? t.w : W, t ? t.h : H); };
+function blur(from, to, cut) {
+  const u = P.blur.u; gl.useProgram(P.blur.p);
+  into(to[0]); gl.bindTexture(gl.TEXTURE_2D, from.t); gl.uniform1f(u.cut, cut); gl.uniform2f(u.dir, 1 / to[0].w, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  into(to[1]); gl.bindTexture(gl.TEXTURE_2D, to[0].t); gl.uniform1f(u.cut, 0); gl.uniform2f(u.dir, 0, 1 / to[0].h); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  return to[1];
+}
+
+// Credit is rendered as a rippling gold reflection in Beira Lake.
+
+function draw(T) {
+  const asp = W / H, px = H / 1300;
+  const zoomOut = Math.max(1.0, 1.32 / Math.max(asp, 0.55));
+  const {eye, look, bank, showWater} = droneCamera(T, zoomOut);
+
+  const n = v => { const l = Math.hypot(...v); return v.map(x => x / l); };
+  const X = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+  const f = n(eye.map((e, i) => e - look[i])), upWorld = [Math.sin(bank), Math.cos(bank), 0];
+  let r = X(upWorld, f); if (Math.hypot(...r) < 1e-4) r = [1, 0, 0]; r = n(r);
+  const u = X(f, r), R = [r[0], u[0], f[0], r[1], u[1], f[1], r[2], u[2], f[2]];
+
+  const see = p => {
+    const v = p.map((q, i) => q - eye[i]), d = a => a[0]*v[0] + a[1]*v[1] + a[2]*v[2], z = -d(f);
+    return [0.5 + d(r) * 2.7475 / asp / z / 2, 0.5 + d(u) * 2.7475 / z / 2, z];
+  };
+  const faceDir = ([x, y, z]) => [x * r[0] + z * f[0], y, x * r[2] + z * f[2]];
+  const now = SHELLS.filter(s => T > s[3] - 1.05 && T < s[3] + (s[6] ? 6 : 4)).slice(0, 56);
+  const data = now.flatMap(s => [...faceDir(s), s[3], s[4], s[5], s[6], (s[3] * 7.31) % 1]);
+  gl.bindBuffer(gl.ARRAY_BUFFER, live); if (now.length) gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(data));
+
+  const shipVis = smooth(15.2, 17.5, T), shipX = mix(-1.85, 1.95, clamp((T - 15.2) / (LOOP - 15.2), 0, 1));
+  const shipZ = 2.68, shipY = -0.34 + Math.sin(T * 5.2) * 0.008, shipScale = 0.88;
+
+  into(S); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+
+  // Show vehicles only during the spiral pass; fade out for the wide shot
+  const trafficVis = 1.0 - smooth(12.2, 14.4, T);
+  for (const k of ['stars', 'spark', 'letter', 'city', 'traffic', 'lotus']) {
+    if (k === 'traffic' && trafficVis < 0.01) continue;
+    const {p, u: U} = P[k]; gl.useProgram(p);
+    gl.uniform1f(U.T, T); gl.uniform1f(U.asp, asp); gl.uniform1f(U.px, px);
+    gl.uniformMatrix3fv(U.R, false, R); gl.uniform3fv(U.eye, eye);
+    if (U.font) gl.uniform1i(U.font, 5);
+    if (U.trafficVis) gl.uniform1f(U.trafficVis, trafficVis);
+    gl.bindVertexArray(V[k].a);
+    if (k === 'spark' || k === 'letter') { if (now.length) gl.drawArraysInstanced(gl.POINTS, 0, V[k].n, now.length); }
+    else gl.drawArrays(gl.POINTS, 0, V[k].n);
+  }
+
+  // Sky text: "SRI LANKA" on the left and "Happy New Year 2027" overhead
+  {
+    const {p, u: U} = P.words; gl.useProgram(p);
+    gl.uniform1f(U.T, T); gl.uniform1f(U.asp, asp); gl.uniform1f(U.px, px);
+    gl.uniformMatrix3fv(U.R, false, R); gl.uniform3fv(U.eye, eye);
+
+    gl.uniform1f(U.mode, 1.0); gl.uniform1f(U.born, 15.6); gl.uniform1f(U.scale, 1.12); gl.uniform1f(U.dripAmt, 0.0);
+    gl.uniform3f(U.anchor, -2.28, 1.92, 0.35);
+    gl.uniform3f(U.tintA, 2.35, 2.08, 1.55); gl.uniform3f(U.tintB, 1.65, 1.98, 1.88);
+    gl.bindVertexArray(V.wordsSL.a); gl.drawArrays(gl.POINTS, 0, V.wordsSL.n);
+
+    gl.uniform1f(U.mode, 0.0); gl.uniform1f(U.born, 23.8); gl.uniform1f(U.scale, 2.08); gl.uniform1f(U.dripAmt, 0.85);
+    gl.uniform3f(U.anchor, 0.0, 2.58, 0.35);
+    gl.uniform3f(U.tintA, 2.85, 2.35, 1.48); gl.uniform3f(U.tintB, 2.45, 1.42, 0.48);
+    gl.bindVertexArray(V.wordsMain.a); gl.drawArrays(gl.POINTS, 0, V.wordsMain.n);
+  }
+
+  gl.disable(gl.BLEND); gl.bindVertexArray(empty);
+  const g1 = blur(S, B1, 0.34), g2 = blur(g1, B2, 0), {p, u: U} = P.show;
+  into(null); gl.useProgram(p);
+  [S, g1, g2].forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t.t); });
+  gl.activeTexture(gl.TEXTURE0);
+  gl.uniform1i(U.tx, 0); gl.uniform1i(U.b1, 1); gl.uniform1i(U.b2, 2);
+  gl.uniform1f(U.T, T); gl.uniform1f(U.asp, asp);
+  gl.uniform1f(U.showWater, showWater); gl.uniform1f(U.showBeams, smooth(13.2, 16.5, T));
+  gl.uniform1f(U.shore, see([0, -0.012, 0.66])[1]);
+  gl.uniform2fv(U.tip, see([0, TH, 0]).slice(0, 2));
+  gl.uniform2fv(U.bud, see([0, 1.34, 0]).slice(0, 2));
+  gl.uniform2fv(U.stemMid, see([0, 0.60, 0]).slice(0, 2));
+  gl.uniform2fv(U.baseCtr, see([0, 0.12, 0]).slice(0, 2));
+  const lit = now.filter(s => T > s[3]).slice(0, 56);
+  gl.uniform1i(U.n, lit.length);
+  if (lit.length) {
+    gl.uniform4fv(U.G, lit.flatMap(s => { const q = see(faceDir(s)), a = T - s[3]; return [q[0], q[1] - 0.012 * a, s[4] * 1.37 / q[2], Math.min(a / 0.06, 1) * (Math.exp(-a / 1.1) + 1.5 * Math.exp(-a / 0.16))]; }));
+    gl.uniform3fv(U.K, lit.flatMap(s => HUES[s[5]]));
+  }
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  // Foreground composite pass: Jet ski + wake + waving Sri Lankan flag + reflection
+  if (shipVis > 0.01) {
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    for (const flipY of [-1.0, 1.0]) for (const k of ['jetski', 'flag']) {
+      const {p, u: U} = P[k]; gl.useProgram(p);
+      gl.uniform1f(U.T, T); gl.uniform1f(U.asp, asp); gl.uniform1f(U.px, px);
+      gl.uniformMatrix3fv(U.R, false, R); gl.uniform3fv(U.eye, eye);
+      gl.uniform3f(U.shipPos, shipX, shipY, shipZ);
+      gl.uniform1f(U.shipVis, shipVis); gl.uniform1f(U.shipScale, shipScale); gl.uniform1f(U.flipY, flipY);
+      gl.bindVertexArray(V[k].a); gl.drawArrays(gl.POINTS, 0, V[k].n);
+    }
+    gl.disable(gl.BLEND);
+  }
+
+  // Gold dot-light signature in lower-right Beira Lake
+  const cFade = smooth(13.5, 16.2, T) * showWater;
+  if (cFade > 0.01) {
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    const U = P.credit.u;
+    gl.useProgram(P.credit.p);
+    gl.uniform1f(U.T, T);
+    gl.uniform1f(U.fade, cFade);
+    gl.uniform1f(U.px, px);
+    gl.uniform2f(U.center, 0.812, 0.042);
+    gl.uniform2f(U.scale, 0.335, 0.46);
+    gl.bindVertexArray(V.creditDots.a);
+    gl.uniform1f(U.isEcho, 1.0); gl.drawArrays(gl.POINTS, 0, V.creditDots.n);
+    gl.uniform1f(U.isEcho, 0.0); gl.drawArrays(gl.POINTS, 0, V.creditDots.n);
+    gl.disable(gl.BLEND);
+  }
+}</script>
+<script>
+new FontFace('DejaVu Sans Mono', 'url(data:font/ttf;base64,AAEAAAARAQAABAAQR0RFRgARAAkAABDMAAAAFkdQT1NEdkx1AAAQ5AAAACBHU1VCUDNj+AAAEQQAAABCT1MvMmtkcS0AAAcMAAAAVmNtYXAB/AJPAAAHZAAAAGxjdnQgtEmxKgAADXQAAAGEZnBnbXE0OWoAAAfQAAAAq2dhc3AABwAHAAAQwAAAAAxnbHlmij5yYgAAARwAAAVMaGVhZCNzS1QAAAacAAAANmhoZWEJuAHoAAAG6AAAACRobXR4BnECzgAABtQAAAAUbG9jYQVrBpIAAAaIAAAAFG1heHAEBwPzAAAGaAAAACBuYW1lIh47KAAADvgAAAGocG9zdP/bAFsAABCgAAAAIHByZXBMUZ8zAAAIfAAABPgAAgBe/+MEVAR7AAoAJQCFQC8JBgAZHxcODAYLAGcXBmcRH2ggihxnI4kRcheFDAAjHBcDAxgNCRYLLh8DFhQpJhD87Mz87DIyERc5OTEAL+Tk9Oz07BDuEO45ERI5ERI5ERI5MEAtNB4wHzAgNCF1AnIVchaIAIgBiAqBFYEWoACgAaAJoAqmFKYVoBWgFqAXoBgWXQEiBhUUFjMyNj0BJREhNQ4BIyImNTQ2ITM1NCYjIgYHNT4BMyAWArykglpNdIABI/7dNaZkv9X+AQrLZ2RpxWthyHABEd0CDlRmTFqvnRRx/YF9SlDKtcS7MUdJNTr6KCbeAAACAFz/4wR9BHsAFAAbAExAIwwVDRSLABWPDRFoAHkDDY4YaAmJA3IcFRYADC4OFhsWBikcEPzs7PzE7DEAEOT07OwQ5u4Q7hDuERI5MEALzwzPDc8OzxXPGwVdJQ4BIyAAERAAMzIAERUhHgEzMjY3Ay4BIyIGBwROZtR2/uf+1wEe9/kBE/0JAZqZZcRr+AJzcGV4CzcqKgEtARsBEgE+/tn+9HeEgjo/AWl0d3txAAEArAAABC8GFAATAC5AGA4RCQMAAQZoEYkMdAoBAhYANw0JFgs1FBD87DL87DEALzzs9OwROTk5ETkwAREhETQmIyIGFREhESERPgEzMhYEL/7dRU5QWv7dASMflmqfogLX/SkCqnlojX39fwYU/aRdZtMAAQCsAAAELwR7ABMAMEAZCQMBDgwAAQZoEYkMkAoBAhYANw0JFgs1FBD87DL87DEALzzk9OwRORE5ETk5MAERIRE0JiMiBhURIREhFT4BMzIWBC/+3UVOT1v+3QEjH5Zqn6IC1/0pAqp6aY5+/X8EYKhdZtMAAAIAlv5WBHcEewAQABwAOUAfABoOBRQDGmgOFGgIiQ5yAZEDkB0RFgsyFwQAFgIwHRD87DIy/OwxABDk5OT07BDuERI5ERI5MCURIREhFT4BMzISERACIyImATQmIyIGFRQWMzI2Abr+3AEkLpZlwNTXx1qPAWJsX19ubl9fbJ79uAYKqGFi/sz+6P7k/tBdAfGiuLiiori4AAABASMAAAR/BHsAFAApQBQOFAMJCgAUA2gRiQyQCg0JFgALFRDUxOwyMQAv5PTs1MQRORESOTABLgEjIgYHDgEVESERIRU+ATMyFhcEfzCBTV2LJhgT/tsBJSuydzxzNAMrLCxBPiZsbv38BGCuYGkdHAABAAAAAATRBGAADAC/QEAFBgUJCgkECgkDCgsKAgECCwsKBgcIBwUEBQgIBwIDAgwADAEADCUKBQIDCAMGAJALCAwLCgkIBgUEAwIBCwcAL8wXOTEALzz0PMQRFzkwS1NYBwXJBxAIyQcQCMkHEAXJBxAIyQcQBckHBckHEAjJWSKyaAkBAV1AQBQKAR8AHwEfAh8DGgkbChwLHwwpASYGJwgpDDkBNgZrCWMLdwB4B3UIeQyHAIgHhgiJDJcAlwGYBpgHlgiZDB5dAF0RMxsBMxsBMwMhCwEh9IV57XeH9Mv+6oiH/uoEYPymAjX9ywNa+6ACRv26AAEAO/5YBJgEYAAPAHdAQQoLCgAPBgcIAwUJAAAPDg8ADw0MDQAADw0ODQoLCgwLCwolDQsJEAALBY8DkQ4LkBAODQwKCQYDAAgPBA8xCy8QEPzsxBEXOTEAEOQy9OwRORE5EjkwS1NYBxAFyQcQCMkHEAjJBxAFyQcQBckRFzkHCMlZIgUOASsBNTMyNj8BASEBEyECxzuldvJ3WlQrFv5WATQBAPUBNHmekd89bzwEQf0pAtcAAQAAAAkCJAArAGUABgACABAAQAAIAAADrwEkAAUABAAAAAAAfADUAQ4BSQGWAc8CSwKmAAEAAAACXrhzfeBIXw889QAfCAAAAAAA4PrROQAAAADg+tE5/G382QXbCFQAAQAIAAIAAAAAAAAE0QBoAF4AXACsAKwAlgEjAAAAOwABAAAHbf4dAAAE0fxt/vgF2wABAAAAAAAAAAAAAAAAAAAAAQABBNECvAAFAAAFMwWZAAABHgUzBZkAAAPXAGYCEgAAAgsHCQMGBAICBAAAAAEAAAAAAAAAAAAAAABQZkVkACAAYQB5BhT+FAGaB20B4wAAAAEAAAAAAAAAAAACAAAAAwAAABQAAwABAAAAFAAEAFgAAAASABAAAwACAGEAZQBoAG4AcAByAHcAef//AAAAYQBlAGgAbgBwAHIAdwB5////oP+d/5v/lv+V/5T/kP+PAAEAAAAAAAAAAAAAAAAAAAAAAAC3BwYFBAMCAQAsIBCwAiVJZLBAUVggyFkhLSywAiVJZLBAUVggyFkhLSwgEAcgsABQsA15ILj//1BYBBsFWbAFHLADJQiwBCUj4SCwAFCwDXkguP//UFgEGwVZsAUcsAMlCOEtLEtQWCCwwEVEWSEtLLACJUVgRC0sS1NYsAIlsAIlRURZISEtLEVELSywAiWwAiVJsAUlsAUlSWCwIGNoIIoQiiM6ihBlOi0AuAKAQHS+/gO7uwO6uwO5+gO3+gO2tUcFtrsDtUcDtDIDs5YDsjIDsWQDsJYDr64TBa9rA64TA6wTA6v+A6qpDQWq+gOpDQOop4wFqP4DqMAEp6ZZBaeMA6eABKalJgWmWQOmQASlJgOk/gOjMgOiFQOhoEcFof4Dobj/0UD/BKCfQQWgRwOfQQOenTIFnmsDnTIDnP4Dm/oDmvoDmf4DmBIDlyUDlhgDk/4Dkv4Dkf4DkP4Dj2UQBY99A46NFAWOFgONjBAFjRQDjBADi2YeBYsyA4oMA4mIuwWJ/gOIh10FiLsDiIAEh4YlBYddA4dABIYlA4WEDwWFGQOEDwODlgOC/gOBZRAFgTIDgH8TBYBkA38TA36WA31kA3xTA3tmHgV7MgN6ZRAFejIDeRgDeGYeBXhkA3f+A3b+A3RzDQVzDQNycS4Fcv4DcS4DcGYeBXB9A28YA25tuwVu/gNtbF0FbbsDbYAEbGklBWxdA2xABGtrA2ppJQVquwNpQP8lA2hmHgVoZANnZh4FZ2QDZmUQBWYeA2UQA2T+A2P+A2L+A2F9A2D+A15kA1xbFAVc/gNbFANaMgNZLRIFWRYDWBYDVwASBVf+A1YyA1X+A1RTCwVUEANTCwNSURYFUpYDUVAQBVEWA1AQA0/+A05NZAVOlgNNZANM/gNL/gNKSRMFSpYDSRMDSPoDR/oDRn0DRUQTBUV9A0QTA0MYA0EOAz8yAz4RAz08DgU9/gM8OwsFPA4DOwsDOjkXBTqWAzk4CwU5FwM5gAQ4CwM4QAQ3NhgFNzcDNi0SBTYYAzU0GAU1SwM0MxQFNBgDMxQDMjEYBTJkAzEtEgUxGAMwLxhAFgUwRAMvGAMuLRIFLh4DLSwRBS0SAy24AkBACQQsKw8FLBEDLLgCAEAJBCsqDgUrDwMruAHAQAkEKgYKBSoOAyq4AYBAVwQpSwMoDwMnSwMmJBgFJiQDJSQYBSVLAyQAEgUkGAMjFAMiHBQFIjIDISA0BSE+AyAAEgUgNAMfGxQFHxoDHhsUBR7+Ax0cFAUdMgMcFAMbGhMFGxQDG7gCgEAJBBoZEQUaEwMauAJAQAkEGQgPBRkRAxm4AgBAVwQYFAMXSwMWABIFFpYDFTcDFDcDEwEeBRP6AxIyAxEQMgUR+gMQABIFEDIDDw5YBQ99Aw4AEgUOWAMNCA8FDR4DDAsPBQweAwsPAwoAEgUIBwwFCA8DCLgBwEAJBAcGCgUHDAMHuAGAQAkEBgUJBQYKAwa4AUC0BAUJAwW4AQBAGQQElgMDAg0FAx4DAg0DAQASBQEeAwASAwG4AWSFjQErKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKwArKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysdATMBIwGuAY0AtgACAAIAAgACAO4BTgBcAHsD2wEjAScBIwEZASMBCABcBAwBIwDNAFwAAgACAAIAXAB3BBkDvAEjATMAiQBiASMA/gEjAFwAAgBiAAIAAgACAAIEDABiAJYEDAPhAGIAhQCkA80DgwACAAIA8AKPAs0CjwACAQAAogACAIMArgC6AKYAmAC8ALAA9AElAKIAwwElATEAngEvASMA8AACAS8B1QEKATkAYgPNAFIAtgCiAKQAxQEAAaQBBgBzBAAF1QDDAOEA0wDuBdUFmACiBdUF1QXwAHEBBAAAAB0GuAYUByMA7gFvAPoAVgESAPoAwQDpAmQDXAOcAUgAvgZmApoCwwRgBGAEYAR7AAAA7gJcAnsCmgDhBGABqgDfBhQAogCDAJoAbwACBBIAzQM3BEwA+ADRAAAAAAAnAAIAqgM1BY0FjQWNBY0BJQEIANMF1QI9AHsAogCkBfAAjwNEAD0AAAAhAM8HogYOAS8HfwXuANEAcwAAFAAA5gAAAAcAWgADAAEECQAAAL4AAAADAAEECQABACAAvgADAAEECQACAAgA3gADAAEECQADACoA5gADAAEECQAEACoA5gADAAEECQAFABgBEAADAAEECQAGACYBKABDAG8AcAB5AHIAaQBnAGgAdAAgACgAYwApACAAMgAwADAAMwAgAGIAeQAgAEIAaQB0AHMAdAByAGUAYQBtACwAIABJAG4AYwAuACAAQQBsAGwAIABSAGkAZwBoAHQAcwAgAFIAZQBzAGUAcgB2AGUAZAAuAAoARABlAGoAYQBWAHUAIABjAGgAYQBuAGcAZQBzACAAYQByAGUAIABpAG4AIABwAHUAYgBsAGkAYwAgAGQAbwBtAGEAaQBuAAoARABlAGoAYQBWAHUAIABTAGEAbgBzACAATQBvAG4AbwBCAG8AbABkAEQAZQBqAGEAVgB1ACAAUwBhAG4AcwAgAE0AbwBuAG8AIABCAG8AbABkAFYAZQByAHMAaQBvAG4AIAAyAC4AMwA3AEQAZQBqAGEAVgB1AFMAYQBuAHMATQBvAG4AbwAtAEIAbwBsAGQAAwAAAAAAAP/YAFoAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIACAAC//8AAwABAAAADAAAAAAAAAACAAEAAQAIAAEAAAABAAAACgAcAB4AAURGTFQACAAEAAAAAP//AAAAAAAAAAEAAAAKAD4AQAAGREZMVAAmYXJhYgAwY3lybAAwZ3JlawAwbGFvIAAwbGF0bgAwAAQAAAAA//8AAAAAAAAAAAAAAAA=)', {weight: 'bold'}).load().then(f => {
+  document.fonts.add(f);
+  const s = document.createElement('script'); s.textContent = document.getElementById('scene').textContent + ';window.ready = true';
+  document.body.append(s);
+  const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+    || (matchMedia('(hover: none) and (pointer: coarse)').matches);
+  if (isMobile) document.body.classList.add('is-mobile');
+
+  const ctrlBar = document.getElementById('ctrlBar');
+  const muteBtn = document.getElementById('muteBtn');
+  const fsBtn = document.getElementById('fsBtn');
+  const fsLabel = document.getElementById('fsLabel');
+  const fsTip = document.getElementById('fsTip');
+  const bgm = document.getElementById('bgm');
+
+  /* ---------- Music autoplay + speaker on/off toggle ---------- */
+  let userMuted = false;
+  let audioBlocked = false;
+  const syncMuteUI = () => {
+    const isOff = userMuted || bgm.muted || bgm.paused;
+    muteBtn.classList.toggle('muted', isOff);
+    muteBtn.setAttribute('aria-pressed', String(isOff));
+    muteBtn.title = isOff ? 'Turn music ON (M)' : 'Turn music OFF (M)';
+  };
+  const tryPlayMusic = () => {
+    if (userMuted) { syncMuteUI(); return; }
+    bgm.muted = false;
+    const p = bgm.play();
+    if (p && p.then) {
+      p.then(() => { audioBlocked = false; syncMuteUI(); })
+       .catch(() => { audioBlocked = true; syncMuteUI(); });
+    } else {
+      syncMuteUI();
+    }
+  };
+  bgm.addEventListener('play', syncMuteUI);
+  bgm.addEventListener('pause', syncMuteUI);
+  tryPlayMusic();
+
+  /* ---------- Fullscreen (PC F11 + Mobile Fullscreen) ---------- */
+  let tipTimer = null;
+  const showTip = (msg) => {
+    fsTip.textContent = msg;
+    fsTip.classList.add('show');
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => fsTip.classList.remove('show'), 3200);
+  };
+  const isApiFS = () => Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+  const isNativeFS = () => !isMobile && window.innerHeight >= screen.height - 4 && window.innerWidth >= screen.width - 4;
+  const isFS = () => isApiFS() || isNativeFS();
+
+  const updateHud = () => {
+    const fs = isFS();
+    fsBtn.classList.toggle('is-fs', fs);
+    fsLabel.textContent = fs ? 'Exit' : 'Fullscreen';
+    fsBtn.title = fs ? (isMobile ? 'Exit fullscreen' : 'Exit fullscreen (F11)') : (isMobile ? 'Fullscreen' : 'Fullscreen (F11)');
+  };
+
+  const enterFS = () => {
+    const el = document.documentElement;
+    const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if (fn) {
+      try {
+        const res = fn.call(el);
+        if (res && res.then) {
+          res.then(() => {
+            if (isMobile && screen.orientation && screen.orientation.lock) {
+              screen.orientation.lock('landscape').catch(() => {});
+            }
+            updateHud();
+          }).catch(() => { updateHud(); });
+        }
+        return true;
+      } catch (_) {}
+    }
+    return false;
+  };
+  const exitFS = () => {
+    if (screen.orientation && screen.orientation.unlock) {
+      try { screen.orientation.unlock(); } catch (_) {}
+    }
+    const fn = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+    if (fn) {
+      try { const res = fn.call(document); if (res && res.catch) res.catch(() => {}); } catch (_) {}
+    }
+  };
+  const full = () => {
+    if (isFS()) {
+      exitFS();
+    } else {
+      const ok = enterFS();
+      if (!ok) {
+        window.scrollTo(0, 1);
+        showTip('Rotate phone or use Share > Add to Home Screen for full screen');
+      }
+    }
+  };
+
+  // Try fullscreen immediately on load where permitted
+  enterFS();
+  updateHud();
+  const onFsChange = () => {
+    updateHud();
+    if (window.onresize) window.onresize();
+    setTimeout(() => { if (window.onresize) window.onresize(); }, 180);
+  };
+  addEventListener('fullscreenchange', onFsChange);
+  addEventListener('webkitfullscreenchange', onFsChange);
+  addEventListener('msfullscreenchange', onFsChange);
+  addEventListener('resize', updateHud);
+  addEventListener('orientationchange', () => setTimeout(() => { if (window.onresize) window.onresize(); updateHud(); }, 250));
+
+  ctrlBar.addEventListener('pointerdown', (e) => e.stopPropagation());
+  muteBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!userMuted && !bgm.paused && !bgm.muted) {
+      userMuted = true;
+      bgm.muted = true;
+      bgm.pause();
+      syncMuteUI();
+    } else {
+      userMuted = false;
+      tryPlayMusic();
+    }
+  });
+  fsBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    autoFsArmed = false;
+    full();
+  });
+
+  // Unlock audio (and attempt fullscreen once) on the first user gesture
+  let autoFsArmed = true;
+  const onFirstGesture = (e) => {
+    if (e.target && e.target.closest && e.target.closest('#ctrlBar')) return;
+    if (!userMuted && (audioBlocked || bgm.paused)) tryPlayMusic();
+    if (autoFsArmed) {
+      autoFsArmed = false;
+      if (!isFS()) enterFS();
+    }
+  };
+  document.addEventListener('pointerdown', onFirstGesture);
+  document.addEventListener('keydown', onFirstGesture);
+
+  const qs = new URLSearchParams(location.search);
+  const jumpT = Number(qs.get('t')) || 0;
+  const freeze = qs.has('freeze');
+  let t0 = performance.now() - jumpT * 1000, paused = false, held = 0;
+  ondblclick = (e) => { if (!(e.target && e.target.closest && e.target.closest('#ctrlBar'))) full(); };
+  onkeydown = e => {
+    if (e.key === 'F11') {
+      if (isApiFS()) {
+        e.preventDefault();
+        exitFS();
+      }
+      setTimeout(updateHud, 120);
+      return;
+    }
+    if (e.key === 'f' || e.key === 'F') full();
+    if (e.key === 'm' || e.key === 'M') muteBtn.click();
+    if (e.key === 'r' || e.key === 'R') {
+      t0 = performance.now(); held = 0; paused = false;
+      if (!userMuted) { bgm.currentTime = 0; tryPlayMusic(); }
+    }
+    if (e.key === ' ') {
+      e.preventDefault();
+      if (paused) {
+        t0 = performance.now() - held; paused = false;
+        if (!userMuted) tryPlayMusic();
+      } else {
+        held = performance.now() - t0; paused = true;
+        bgm.pause();
+      }
+    }
+  };
+  (function tick() {
+    if (!paused) draw((freeze ? jumpT : (performance.now() - t0) / 1000) % LOOP);
+    requestAnimationFrame(tick);
+  })();
+});
+</script></body></html>
